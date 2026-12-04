@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arcane Dominion · 게임 소개</title>
+  <link rel="stylesheet" href="vendor/reveal.css">
+  <link rel="stylesheet" href="arcane.css">
+  <script defer src="vendor/reveal.js"></script>
+  <script defer src="vendor/notes.js"></script>
+  <script defer src="arcane.js"></script>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <section id="cover" aria-label="Arcane Dominion">
+        <img class="cover" src="main.png" alt="Arcane Dominion. 폐허 사이에 떠 있는 게임판과 금빛 섬광, 청록색 소용돌이. 세상은 승자의 의지를 따른다.">
+        <aside class="notes">
+          <ul><li>아케인 도미니언</li><li>하나의 장, 두 분파</li></ul>
+        </aside>
+      </section>
+
+      <section id="the-current">
+        <div class="frame lore scene">
+          <header><p class="chapter">세계관</p><h2>세상의 모든 마법에는<br>눈에 보이지 않는 흐름, 결이 있다</h2></header>
+          <p class="story-copy">마법사들은 무에서 힘을 만들어 내지 않는다. 이미 존재하는 자연의 힘에서 마력의 결을 읽고, 방향을 바꾸며, 서로 이어 붙여 주문을 완성한다.</p>
+          <p class="story-end">그리고 그 흐름을 다루는 방식은<br>오랫동안 두 분파로 나뉘어 다투고 있었다.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>이미 존재하는 자연의 힘</li><li>결 읽기 → 방향 바꾸기 → 이어 붙이기</li><li>흐름을 다루는 두 분파</li></ul>
+        </aside>
+      </section>
+
+      <section id="factions">
+        <div class="frame lore">
+          <header><p class="chapter">세계관</p><h2>원초의 장을 둘러싼 두 분파</h2></header>
+          <div class="columns factions">
+            <article class="panel flux">
+              <div class="emblem" data-emblem="flux" aria-hidden="true"></div>
+              <h3>오르비스 <small>FLUX</small></h3>
+              <p>한곳으로 마력을 모아<br>힘을 응축시키고 밖으로 퍼뜨린다.</p>
+            </article>
+            <article class="panel curl">
+              <div class="emblem" data-emblem="curl" aria-hidden="true"></div>
+              <h3>보르텍스 <small>CURL</small></h3>
+              <p>마력을 끊임없이 회전시켜<br>주위를 거대한 소용돌이로 휘감는다.</p>
+            </article>
+          </div>
+          <p class="story-end">이 원초의 장을 지배하는 자가 세상을 지배하게 된다!<br>모든 것을 터뜨릴 오르비스인가, 모든 것을 집어삼킬 보르텍스인가.<br><strong>세상은 승자의 의지를 따를 것이다!</strong></p>
+        </div>
+        <aside class="notes">
+          <ul><li>오르비스 · 모으고 퍼뜨리기</li><li>보르텍스 · 소용돌이</li><li>원초의 장을 지배하는 자</li></ul>
+        </aside>
+      </section>
+
+      <section id="shared-board">
+        <div class="frame">
+          <header><p class="chapter">게임 규칙</p><h2>두 사람이 한 보드를 써요</h2></header>
+          <div class="split">
+            <figure>
+              <div id="shared-board-grid" class="board board-large"></div>
+              <figcaption>8 × 8 보드 (게임 도중 예시)</figcaption>
+            </figure>
+            <div class="explainer">
+              <p class="lead">화살표 하나가 그 칸의 <strong>마력이 흐르는 방향</strong>을 보여줘요.</p>
+              <div class="directions" aria-label="위, 오른쪽, 아래, 왼쪽, 빈 칸"><span>↑</span><span>→</span><span>↓</span><span>←</span><span>·</span></div>
+              <p><b class="flux">오르비스</b>와 <b class="curl">보르텍스</b>는 같은 화살표를 보고 각자 다른 점수를 세요.</p>
+              <p class="muted">처음에는 64칸이 모두 비어 있어요.</p>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul><li>2인 · 8×8 공용 보드 · 빈 판에서 시작</li><li>화살표 = 그 자리의 방향</li><li>어느 쪽도 화살표 독점 없음</li><li>한 수가 양쪽 점수에 영향</li></ul>
+        </aside>
+      </section>
+
+      <section id="scoring-area">
+        <div class="frame">
+          <header><p class="chapter">점수 읽기</p><h2>작은 네모의 테두리만 세요</h2><p>8×8 안에서 움직이는 4×4 틀을 생각해 보세요.</p></header>
+          <div class="split area">
+            <figure>
+              <div id="area-board" class="board board-large"></div>
+              <figcaption>틀을 놓을 수 있는 곳은 <strong>25곳</strong></figcaption>
+            </figure>
+            <span class="connector" aria-hidden="true">→</span>
+            <figure>
+              <div id="area-detail" class="board board-medium"></div>
+              <figcaption><strong>테두리 12칸</strong>을 더해요.<br>가운데 4칸은 점수에서 빼요.</figcaption>
+            </figure>
+          </div>
+          <div class="actions area-actions">
+            <button type="button" id="previous-area">← 이전 위치</button>
+            <button type="button" id="next-area">다음 위치 →</button>
+            <span id="area-position" aria-live="polite"></span>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul><li>움직이는 4×4 투명 틀</li><li>위치 버튼으로 겹치는 영역 시연</li><li>가로 5곳 × 세로 5곳</li><li>테두리 12칸 · 모서리 포함</li></ul>
+        </aside>
+      </section>
+
+      <section id="flux">
+        <div class="frame flux">
+          <header><p class="chapter">오르비스 · Flux</p><h2>마력이 네모 밖으로<br>얼마나 퍼지거나 모일까?</h2><p>울타리 한쪽을 기준으로 안과 밖을 봐요.</p></header>
+          <div class="lesson-grid" id="flux-examples"></div>
+          <p class="takeaway">테두리 12칸의 점수를 더하면 <strong>Flux 점수</strong>예요.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>울타리 밖으로 +1 · 안으로 −1</li><li>울타리와 나란하면 0</li><li>네 변마다 바깥 방향이 달라짐</li><li>+와 −는 서로 상쇄</li></ul>
+        </aside>
+      </section>
+
+      <section id="curl">
+        <div class="frame curl">
+          <header><p class="chapter">보르텍스 · Curl</p><h2>마력이 네모를 따라<br>어느 쪽으로 얼마나 돌까?</h2><p>네모 둘레를 한 바퀴 도는 방향을 봐요.</p></header>
+          <div class="lesson-grid" id="curl-examples"></div>
+          <p class="takeaway">테두리 12칸의 점수를 더하면 <strong>Curl 점수</strong>예요.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>윗변에서 왼쪽으로 가면 반시계</li><li>반시계 +1 · 시계 −1</li><li>울타리를 가로지르면 0</li><li>같은 방향의 회전은 합산 · 반대는 상쇄</li></ul>
+        </aside>
+      </section>
+
+      <section id="corners">
+        <div class="frame">
+          <header><p class="chapter">점수 읽기</p><h2>모서리에서는 두 변을 봐요</h2><p>왼쪽 위에서 ↑ 하나를 놓았을 때</p></header>
+          <div class="split">
+            <figure>
+              <div id="corner-board" class="board board-corner"></div>
+              <figcaption>↑는 윗변과 왼쪽 변에 모두 닿아요.</figcaption>
+            </figure>
+            <div class="corner-scores">
+              <article class="panel flux"><h3>Flux <strong>+1</strong></h3><p>윗변에서 밖으로 <b>+1</b><br>왼쪽 변과 나란히 <b>0</b></p></article>
+              <article class="panel curl"><h3>Curl <strong>−1</strong></h3><p>윗변을 가로질러 <b>0</b><br>왼쪽 변에서 시계방향 <b>−1</b></p></article>
+            </div>
+          </div>
+          <p class="takeaway">모서리에 화살표가 있으면 <strong>두 점수에 각각 +1 또는 −1</strong>이 들어가요.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>왼쪽 위 ↑ · 윗변과 왼쪽 변</li><li>Flux +1 + 0</li><li>Curl 0 − 1</li><li>모서리 화살표는 두 점수에 모두 기여</li></ul>
+        </aside>
+      </section>
+
+      <section id="score-demo">
+        <div class="frame">
+          <header><p class="chapter">점수 시연</p><h2>같은 화살표, 두 가지 점수</h2><p>왼쪽 보드의 화살표를 눌러 방향을 바꿔 보세요.</p></header>
+          <div class="demo-grids">
+            <figure>
+              <h3>공용 보드</h3>
+              <div id="demo-arrows" class="board board-demo"></div>
+              <figcaption>↑ → ↓ ← · 순서로 변경</figcaption>
+            </figure>
+            <figure class="flux">
+              <h3>Flux</h3>
+              <div class="board-shell"><div id="demo-flux" class="board board-demo"></div><div id="flux-effect" class="flow-effect" aria-hidden="true"></div></div>
+              <figcaption>합계 <strong id="flux-total" class="demo-total" aria-live="polite"></strong></figcaption>
+            </figure>
+            <figure class="curl">
+              <h3>Curl</h3>
+              <div class="board-shell"><div id="demo-curl" class="board board-demo"></div><div id="curl-effect" class="flow-effect" aria-hidden="true"></div></div>
+              <figcaption>합계 <strong id="curl-total" class="demo-total" aria-live="polite"></strong></figcaption>
+            </figure>
+          </div>
+          <div class="actions presets" aria-label="점수 시연 예시">
+            <button type="button" data-preset="mix">처음 예시</button>
+            <button type="button" data-preset="f+" class="flux">밖으로 퍼짐</button>
+            <button type="button" data-preset="f-" class="flux">안으로 모임</button>
+            <button type="button" data-preset="g+" class="curl">반시계</button>
+            <button type="button" data-preset="g-" class="curl">시계</button>
+          </div>
+          <p class="takeaway">점수의 크기가 <strong>6 이상</strong>이면 테두리에 흐름이 보여요.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>처음 예시 · Flux +6 · Curl +6</li><li>변 가운데 화살표 하나 클릭 · 두 점수 비교</li><li>가운데 칸 클릭 · 합계 그대로</li><li>프리셋 · 퍼짐 / 모임 / 반시계 / 시계</li><li>움직이는 테두리는 크기 6부터</li></ul>
+        </aside>
+      </section>
+
+      <section id="turn">
+        <div class="frame">
+          <header><p class="chapter">카드 사용</p><h2>고르고, 놓고, 한 장 뽑아요</h2><p>각자 카드 3장. 상대의 카드도 볼 수 있어요.</p></header>
+          <div class="turn-steps">
+            <article class="panel">
+              <div class="turn-art hand-art" data-hand="select"></div>
+              <h3><span>1</span> 카드 고르기</h3><p>공개된 내 카드<br>3장 중 1장을 골라요.</p>
+            </article>
+            <article class="panel">
+              <div class="turn-art"><div id="turn-board" class="board"></div></div>
+              <h3><span>2</span> 보드에 놓기</h3><p>카드가 지시한<br>화살표 변화를 적용해요.</p>
+            </article>
+            <article class="panel">
+              <div class="turn-art"><div class="deck-back" aria-hidden="true">✦</div></div>
+              <h3><span>3</span> 카드 보충</h3><p>공용 더미에서 1장을 뽑고 상대에게 차례를 넘겨요.</p>
+            </article>
+          </div>
+          <p class="takeaway">카드는 <strong>총 36장</strong>. 공용 더미가 비면 사용한 카드를 다시 섞어요.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>손패 양쪽 모두 공개 · 각 3장</li><li>1장 선택 → 적용 → 1장 보충 → 교대</li><li>공용 36장 · 일반 28 / 특수 8</li><li>변화가 없어도 한 턴 사용</li></ul>
+        </aside>
+      </section>
+
+      <section id="card-types">
+        <div class="frame">
+          <header><p class="chapter">카드 사용</p><h2>카드가 화살표를 바꾸는 세 방법</h2></header>
+          <div class="card-examples">
+            <article class="panel">
+              <div class="card-text"><h3>2×2 일반 배치</h3><p>그려진 방향 그대로<br><strong>빈 칸만</strong> 채워요.</p></div>
+              <div data-card-example="set" class="card-diagram"></div>
+            </article>
+            <article class="panel">
+              <div class="card-text"><h3>1×1 재설정 · 소거</h3><p>한 칸을 골라 <strong>원하는 방향</strong>이나<br><strong>빈 칸</strong>으로 바꿔요.</p></div>
+              <div data-card-example="free" class="card-diagram"></div>
+            </article>
+            <article class="panel">
+              <div class="card-text"><h3>2×2 일괄 회전</h3><p>자리 그대로, 있는 화살표만<br><strong>같은 방향으로 90°</strong> 돌려요.</p></div>
+              <div data-card-example="rotate" class="card-diagram"></div>
+            </article>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul><li>일반 · 기존 ↑와 ← 유지 · 빈 칸 두 곳 채움</li><li>재설정 · 빈 칸에도 방향 지정 / 기존 화살표 소거</li><li>회전 · 시계 또는 반시계 선택 · 빈 칸 유지</li><li>카드 자체를 돌려서 놓는 방식과 구별</li></ul>
+        </aside>
+      </section>
+
+      <section id="placement">
+        <div class="frame">
+          <header><p class="chapter">카드 사용</p><h2>2×2 카드, 어디에 놓을까요?</h2><p>카드의 중심을 보드의 격자 교차점에 맞춰요.</p></header>
+          <div class="columns placement-examples">
+            <article class="panel">
+              <h3>보드 끝에도 걸칠 수 있어요</h3>
+              <div id="overhang-example" class="placement-graphic"></div>
+              <p>보드 안쪽 <strong>1~2칸</strong>에만 적용해요.</p>
+            </article>
+            <article class="panel">
+              <h3>같은 2×2 자리에는 제한이 있어요</h3>
+              <div id="overlap-example" class="placement-graphic"></div>
+              <p><strong>일반 카드</strong>는 직전 2×2 자리와 완전히 겹칠 수 없어요.</p>
+            </article>
+          </div>
+          <p class="takeaway">일부가 겹치는 건 가능해요. <strong>재설정·소거와 일괄 회전</strong>은 직전 자리에도 쓸 수 있어요.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>2×2 교차점 기준 · 카드 방향 고정</li><li>변 2칸 / 모서리 1칸 · 보드 바깥 무시</li><li>일반 / 일괄 회전에 걸치기 허용</li><li>직전 2×2와 같은 자리만 금지 · 일반 카드 한정</li></ul>
+        </aside>
+      </section>
+
+      <section id="victory">
+        <div class="frame">
+          <header><p class="chapter">승리 조건</p><h2>8점을 만들고, 한 턴을 버텨요</h2><p>25곳 중 어디서든 <strong>+8이나 −8</strong>이면 점수의 크기는 8이에요.</p></header>
+          <div class="turn-steps victory-steps">
+            <article class="panel"><div class="turn-art score-mark flux">8</div><h3>내 턴</h3><p>내 점수의 크기를<br>8 이상으로 만들어요.</p></article>
+            <article class="panel"><div class="turn-art score-mark">↔</div><h3>상대 턴</h3><p>상대에게 점수를<br>7 이하로 낮출 기회가 있어요.</p></article>
+            <article class="panel"><div class="turn-art score-mark curl">✦</div><h3>내 다음 턴 시작</h3><p>내 점수의 크기가<br>여전히 8 이상이면 승리!</p></article>
+          </div>
+          <p class="takeaway">내가 둔 수로 상대만 8 이상이 되면 <strong>상대 승리</strong>.<br>둘 다 8 이상인 상태로 차례가 넘어가면 <strong>무승부</strong>.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>각 역할의 최고 크기 · 25곳 전체 확인</li><li>+8과 −8의 크기는 동일</li><li>상대에게 방어 한 턴</li><li>상대만 8 이상이면 다음 턴 시작에 상대 승리</li><li>양쪽 8 이상이면 무승부</li></ul>
+        </aside>
+      </section>
+
+      <section id="full-board">
+        <div class="frame">
+          <header><p class="chapter">승리 조건</p><h2>64칸이 다 차면 즉시 끝나요</h2><p>각자의 가장 큰 점수 크기로 결과를 정해요.</p></header>
+          <div class="split endgame">
+            <div class="explainer">
+              <ul class="end-rules">
+                <li><b>한쪽만 8 이상</b><span>그쪽이 승리해요.</span></li>
+                <li><b>둘 다 8 이상</b><span>무승부예요.</span></li>
+                <li><b>둘 다 8 미만</b><span>큰 쪽이 이겨요. 같으면 무승부예요.</span></li>
+              </ul>
+            </div>
+            <figure class="panel end-example">
+              <h3>예시</h3>
+              <div class="end-score"><div class="flux"><small>오르비스</small><b>7</b></div><span>대</span><div class="curl"><small>보르텍스</small><b>5</b></div></div>
+              <figcaption>오르비스 승리</figcaption>
+            </figure>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul><li>마지막 빈 칸 채우는 순간</li><li>방어 턴 없이 종료</li><li>8 이상 우선 · 둘 다 8 이상 무승부</li><li>둘 다 8 미만 · 최고 크기 비교 · 7 대 5 예시</li></ul>
+        </aside>
+      </section>
+
+      <section id="symmetry">
+        <div class="frame">
+          <header><p class="chapter">게임 컨셉</p><h2>화살표를 90° 돌리면<br>두 점수의 크기가 바뀌어요</h2></header>
+          <div class="symmetry">
+            <figure><h3>원래</h3><div id="symmetry-before" class="board board-medium"></div><figcaption id="symmetry-score-before"></figcaption></figure>
+            <span class="connector" aria-hidden="true">↶</span>
+            <figure><h3>90° 반시계</h3><div id="symmetry-after" class="board board-medium"></div><figcaption id="symmetry-score-after"></figcaption></figure>
+          </div>
+          <p class="takeaway">밖으로 향하던 화살표가 돌면, 이번에는 <strong>테두리를 따라</strong> 흘러요.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>칸 위치 그대로 · 화살표 방향만 90°</li><li>퍼짐 ↔ 순환</li><li>두 점수의 크기 교환 · 부호는 달라질 수 있음</li><li>덱도 방향 대칭으로 구성</li></ul>
+        </aside>
+      </section>
+
+      <section id="strategy">
+        <div class="frame lore strategy"><header><h2>게임 전략</h2></header></div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
