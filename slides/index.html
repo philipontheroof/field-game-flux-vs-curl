@@ -5,16 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Arcane Dominion · 게임 소개</title>
   <link rel="stylesheet" href="vendor/reveal.css">
+  <link rel="stylesheet" href="../field-visuals.css">
   <link rel="stylesheet" href="arcane.css">
   <script defer src="vendor/reveal.js"></script>
   <script defer src="vendor/notes.js"></script>
+  <script defer src="../field-deck.js"></script>
+  <script defer src="../field-visuals.js"></script>
   <script defer src="arcane.js"></script>
 </head>
 <body>
   <div class="reveal">
     <div class="slides">
       <section id="cover" aria-label="Arcane Dominion">
-        <img class="cover" src="main.png" alt="Arcane Dominion. 폐허 사이에 떠 있는 게임판과 금빛 섬광, 청록색 소용돌이. 세상은 승자의 의지를 따른다.">
+        <img class="cover" src="Arcane%20Dominion_%20Vortex%20Chessboard.png" alt="Arcane Dominion. 폐허 사이에 떠 있는 게임판과 금빛 섬광, 청록색 소용돌이. 세상은 승자의 의지를 따른다.">
         <aside class="notes">
           <ul><li>아케인 도미니언</li><li>하나의 장, 두 분파</li></ul>
         </aside>
@@ -36,13 +39,13 @@
           <header><p class="chapter">세계관</p><h2>원초의 장을 둘러싼 두 분파</h2></header>
           <div class="columns factions">
             <article class="panel flux">
-              <div class="emblem" data-emblem="flux" aria-hidden="true"></div>
-              <h3>오르비스 <small>FLUX</small></h3>
+              <div class="emblem" aria-hidden="true"><img src="../Glowing%20Amber%20Starburst%20Symbol.png" alt=""></div>
+              <h3>오르비스</h3>
               <p>한곳으로 마력을 모아<br>힘을 응축시키고 밖으로 퍼뜨린다.</p>
             </article>
             <article class="panel curl">
-              <div class="emblem" data-emblem="curl" aria-hidden="true"></div>
-              <h3>보르텍스 <small>CURL</small></h3>
+              <div class="emblem" aria-hidden="true"><img src="../Glowing%20Teal%20Spiral%20Vortex.png" alt=""></div>
+              <h3>보르텍스</h3>
               <p>마력을 끊임없이 회전시켜<br>주위를 거대한 소용돌이로 휘감는다.</p>
             </article>
           </div>
@@ -88,22 +91,17 @@
               <figcaption><strong>테두리 12칸</strong>을 더해요.<br>가운데 4칸은 점수에서 빼요.</figcaption>
             </figure>
           </div>
-          <div class="actions area-actions">
-            <button type="button" id="previous-area">← 이전 위치</button>
-            <button type="button" id="next-area">다음 위치 →</button>
-            <span id="area-position" aria-live="polite"></span>
-          </div>
         </div>
         <aside class="notes">
-          <ul><li>움직이는 4×4 투명 틀</li><li>위치 버튼으로 겹치는 영역 시연</li><li>가로 5곳 × 세로 5곳</li><li>테두리 12칸 · 모서리 포함</li></ul>
+          <ul><li>움직이는 4×4 투명 틀</li><li>4×4 틀 하나를 확대</li><li>가로 5곳 × 세로 5곳</li><li>테두리 12칸 · 모서리 포함</li></ul>
         </aside>
       </section>
 
       <section id="flux">
         <div class="frame flux">
-          <header><p class="chapter">오르비스 · Flux</p><h2>마력이 네모 밖으로<br>얼마나 퍼지거나 모일까?</h2><p>울타리 한쪽을 기준으로 안과 밖을 봐요.</p></header>
+          <header><p class="chapter">오르비스</p><h2>마력이 네모 밖으로<br>얼마나 퍼지거나 모일까?</h2><p>울타리 한쪽을 기준으로 안과 밖을 봐요.</p></header>
           <div class="lesson-grid" id="flux-examples"></div>
-          <p class="takeaway">테두리 12칸의 점수를 더하면 <strong>Flux 점수</strong>예요.</p>
+          <p class="takeaway">테두리 12칸의 점수를 더하면 <strong>오르비스 점수</strong>예요.</p>
         </div>
         <aside class="notes">
           <ul><li>울타리 밖으로 +1 · 안으로 −1</li><li>울타리와 나란하면 0</li><li>네 변마다 바깥 방향이 달라짐</li><li>+와 −는 서로 상쇄</li></ul>
@@ -112,90 +110,85 @@
 
       <section id="curl">
         <div class="frame curl">
-          <header><p class="chapter">보르텍스 · Curl</p><h2>마력이 네모를 따라<br>어느 쪽으로 얼마나 돌까?</h2><p>네모 둘레를 한 바퀴 도는 방향을 봐요.</p></header>
+          <header><p class="chapter">보르텍스</p><h2>마력이 네모를 따라<br>어느 쪽으로 얼마나 돌까?</h2><p>네모 둘레를 한 바퀴 도는 방향을 봐요.</p></header>
           <div class="lesson-grid" id="curl-examples"></div>
-          <p class="takeaway">테두리 12칸의 점수를 더하면 <strong>Curl 점수</strong>예요.</p>
+          <p class="takeaway">테두리 12칸의 점수를 더하면 <strong>보르텍스 점수</strong>예요.</p>
         </div>
         <aside class="notes">
           <ul><li>윗변에서 왼쪽으로 가면 반시계</li><li>반시계 +1 · 시계 −1</li><li>울타리를 가로지르면 0</li><li>같은 방향의 회전은 합산 · 반대는 상쇄</li></ul>
         </aside>
       </section>
 
-      <section id="corners">
+      <section id="edges">
         <div class="frame">
-          <header><p class="chapter">점수 읽기</p><h2>모서리에서는 두 변을 봐요</h2><p>왼쪽 위에서 ↑ 하나를 놓았을 때</p></header>
-          <div class="split">
-            <figure>
-              <div id="corner-board" class="board board-corner"></div>
-              <figcaption>↑는 윗변과 왼쪽 변에 모두 닿아요.</figcaption>
-            </figure>
-            <div class="corner-scores">
-              <article class="panel flux"><h3>Flux <strong>+1</strong></h3><p>윗변에서 밖으로 <b>+1</b><br>왼쪽 변과 나란히 <b>0</b></p></article>
-              <article class="panel curl"><h3>Curl <strong>−1</strong></h3><p>윗변을 가로질러 <b>0</b><br>왼쪽 변에서 시계방향 <b>−1</b></p></article>
-            </div>
+          <header><p class="chapter">점수 읽기</p><h2>윗변 한 칸은 몇 점일까요?</h2><p>강조한 칸에 놓인 화살표의 방향을 표에서 찾아요.</p></header>
+          <div class="score-reference">
+            <table id="edge-scores" class="score-table" aria-label="윗변 한 칸의 방향별 점수"></table>
+            <figure><div id="edge-board" class="board board-corner"></div><figcaption>윗변의 가운데 쪽 한 칸</figcaption></figure>
           </div>
-          <p class="takeaway">모서리에 화살표가 있으면 <strong>두 점수에 각각 +1 또는 −1</strong>이 들어가요.</p>
+          <p class="takeaway">윗변에서 오르비스는 <strong>위·아래</strong>, 보르텍스는 <strong>왼쪽·오른쪽</strong> 방향을 세요.</p>
         </div>
         <aside class="notes">
-          <ul><li>왼쪽 위 ↑ · 윗변과 왼쪽 변</li><li>Flux +1 + 0</li><li>Curl 0 − 1</li><li>모서리 화살표는 두 점수에 모두 기여</li></ul>
+          <ul><li>↑ 바깥쪽 +1 / 0</li><li>→ 시계 방향 0 / −1</li><li>↓ 안쪽 −1 / 0</li><li>← 반시계 방향 0 / +1</li></ul>
+        </aside>
+      </section>
+
+      <section id="corners">
+        <div class="frame">
+          <header><p class="chapter">점수 읽기</p><h2>모서리에서는 두 변을 봐요</h2><p>윗변과 왼쪽 변에서 얻는 점수를 각각 더해요.</p></header>
+          <div class="score-reference">
+            <table id="corner-scores" class="score-table" aria-label="왼쪽 위 모서리의 방향별 점수"></table>
+            <figure><div id="corner-board" class="board board-corner"></div><figcaption>왼쪽 위 모서리 · ↑ 예시</figcaption></figure>
+          </div>
+          <p class="takeaway">모서리에 화살표가 있으면 두 진영에 각각 <strong>+1 또는 −1</strong>이 들어가요.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>왼쪽 위 ↑ · 윗변에서 바깥쪽, 왼쪽 변에서 시계 방향</li><li>오르비스 +1 + 0</li><li>보르텍스 0 − 1</li><li>모서리 화살표는 두 점수에 모두 기여</li></ul>
         </aside>
       </section>
 
       <section id="score-demo">
         <div class="frame">
-          <header><p class="chapter">점수 시연</p><h2>같은 화살표, 두 가지 점수</h2><p>왼쪽 보드의 화살표를 눌러 방향을 바꿔 보세요.</p></header>
+          <header><p class="chapter">점수 시연</p><h2>같은 화살표, 두 가지 점수</h2><p>가운데 네 칸을 빼고, 테두리의 숫자 12개를 더해요.</p></header>
           <div class="demo-grids">
             <figure>
               <h3>공용 보드</h3>
               <div id="demo-arrows" class="board board-demo"></div>
-              <figcaption>↑ → ↓ ← · 순서로 변경</figcaption>
+              <figcaption>같은 4×4 영역</figcaption>
             </figure>
             <figure class="flux">
-              <h3>Flux</h3>
-              <div class="board-shell"><div id="demo-flux" class="board board-demo"></div><div id="flux-effect" class="flow-effect" aria-hidden="true"></div></div>
+              <h3>오르비스</h3>
+              <div class="board-shell"><div id="demo-flux" class="board board-demo"></div><div id="flux-effect" class="slide-effects" aria-hidden="true"></div></div>
               <figcaption>합계 <strong id="flux-total" class="demo-total" aria-live="polite"></strong></figcaption>
             </figure>
             <figure class="curl">
-              <h3>Curl</h3>
-              <div class="board-shell"><div id="demo-curl" class="board board-demo"></div><div id="curl-effect" class="flow-effect" aria-hidden="true"></div></div>
+              <h3>보르텍스</h3>
+              <div class="board-shell"><div id="demo-curl" class="board board-demo"></div><div id="curl-effect" class="slide-effects" aria-hidden="true"></div></div>
               <figcaption>합계 <strong id="curl-total" class="demo-total" aria-live="polite"></strong></figcaption>
             </figure>
           </div>
-          <div class="actions presets" aria-label="점수 시연 예시">
-            <button type="button" data-preset="mix">처음 예시</button>
-            <button type="button" data-preset="f+" class="flux">밖으로 퍼짐</button>
-            <button type="button" data-preset="f-" class="flux">안으로 모임</button>
-            <button type="button" data-preset="g+" class="curl">반시계</button>
-            <button type="button" data-preset="g-" class="curl">시계</button>
-          </div>
-          <p class="takeaway">점수의 크기가 <strong>6 이상</strong>이면 테두리에 흐름이 보여요.</p>
+          <p class="takeaway">점수의 크기가 <strong>6 이상</strong>이면 해당 4×4 테두리가 움직여요.</p>
         </div>
         <aside class="notes">
-          <ul><li>처음 예시 · Flux +6 · Curl +6</li><li>변 가운데 화살표 하나 클릭 · 두 점수 비교</li><li>가운데 칸 클릭 · 합계 그대로</li><li>프리셋 · 퍼짐 / 모임 / 반시계 / 시계</li><li>움직이는 테두리는 크기 6부터</li></ul>
+          <ul><li>같은 화살표 · 오르비스 +6 · 보르텍스 +6</li><li>다른 칸별 점수 · 가운데 네 칸 제외</li><li>크기 6부터 해당 영역 강조</li><li>금빛 선이 퍼짐 · 청록 선이 반시계로 회전</li></ul>
         </aside>
       </section>
 
       <section id="turn">
         <div class="frame">
           <header><p class="chapter">카드 사용</p><h2>고르고, 놓고, 한 장 뽑아요</h2><p>각자 카드 3장. 상대의 카드도 볼 수 있어요.</p></header>
-          <div class="turn-steps">
-            <article class="panel">
-              <div class="turn-art hand-art" data-hand="select"></div>
-              <h3><span>1</span> 카드 고르기</h3><p>공개된 내 카드<br>3장 중 1장을 골라요.</p>
-            </article>
-            <article class="panel">
-              <div class="turn-art"><div id="turn-board" class="board"></div></div>
-              <h3><span>2</span> 보드에 놓기</h3><p>카드가 지시한<br>화살표 변화를 적용해요.</p>
-            </article>
-            <article class="panel">
-              <div class="turn-art"><div class="deck-back" aria-hidden="true">✦</div></div>
-              <h3><span>3</span> 카드 보충</h3><p>공용 더미에서 1장을 뽑고 상대에게 차례를 넘겨요.</p>
-            </article>
+          <div class="turn-walkthrough">
+            <div class="overview-scene" id="turn-scene" data-step="0" data-auto aria-label="하나의 게임판, 양쪽의 공개 카드 세 장, 공용 카드 더미를 보여주는 그림"></div>
+            <ol class="turn-timeline">
+              <li data-turn-stage="0"><h3>카드 고르기</h3><p>공개된 내 카드 3장 중 1장을 골라요.</p></li>
+              <li data-turn-stage="1"><h3>보드에 놓기</h3><p>2×2 카드의 중심을 격자 교차점에 맞춰요.</p></li>
+              <li data-turn-stage="2"><h3>카드 보충</h3><p>쓴 카드를 버리고 공용 더미에서 1장을 뽑아요.</p></li>
+            </ol>
           </div>
-          <p class="takeaway">카드는 <strong>총 36장</strong>. 공용 더미가 비면 사용한 카드를 다시 섞어요.</p>
+          <p class="turn-footer">손패가 다시 3장이 되면 상대에게 차례를 넘겨요.</p>
         </div>
         <aside class="notes">
-          <ul><li>손패 양쪽 모두 공개 · 각 3장</li><li>1장 선택 → 적용 → 1장 보충 → 교대</li><li>공용 36장 · 일반 28 / 특수 8</li><li>변화가 없어도 한 턴 사용</li></ul>
+          <ul><li>손패 양쪽 모두 공개 · 각 3장</li><li>1장 선택 → 적용 → 1장 보충 → 교대</li><li>선택한 카드 → 보드의 빈 2×2 칸</li><li>공용 더미 카드 → 비워진 손패 자리</li><li>변화가 없어도 한 턴 사용</li></ul>
         </aside>
       </section>
 
@@ -237,10 +230,34 @@
               <p><strong>일반 카드</strong>는 직전 2×2 자리와 완전히 겹칠 수 없어요.</p>
             </article>
           </div>
-          <p class="takeaway">일부가 겹치는 건 가능해요. <strong>재설정·소거와 일괄 회전</strong>은 직전 자리에도 쓸 수 있어요.</p>
+          <div class="diagram-legend"><span class="gold-key">놓을 카드</span><span class="blue-key">보드 범위</span><span class="previous-key">직전 카드 자리</span></div>
+          <p class="takeaway"><strong>재설정·소거와 일괄 회전</strong>은 직전 자리에도 쓸 수 있어요.</p>
         </div>
         <aside class="notes">
           <ul><li>2×2 교차점 기준 · 카드 방향 고정</li><li>변 2칸 / 모서리 1칸 · 보드 바깥 무시</li><li>일반 / 일괄 회전에 걸치기 허용</li><li>직전 2×2와 같은 자리만 금지 · 일반 카드 한정</li></ul>
+        </aside>
+      </section>
+
+      <section id="deck">
+        <div class="frame">
+          <header><p class="chapter">카드 사용</p><h2>공용 카드 36장</h2><p>일반 카드 28장과 특수 카드 8장을 한 더미로 섞어요.</p></header>
+          <div id="deck-roster" class="deck-groups"></div>
+          <p class="takeaway">공용 더미가 비면 <strong>사용한 카드만</strong> 다시 섞어 더미를 만들어요.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>시작 · 양쪽 3장씩, 공용 더미에 30장</li><li>일반 28장 · 4 / 4 / 4 / 8 / 8</li><li>특수 8장 · 재설정·소거 4 / 회전 4</li><li>버린 카드 재사용 · 손에 든 카드는 그대로</li></ul>
+        </aside>
+      </section>
+
+      <section id="one-card-score">
+        <div class="frame">
+          <header><p class="chapter">점수 읽기</p><h2>일반 카드 한 장으로 최대 2점</h2><p>어느 4×4 테두리를 골라도, 각 진영의 점수 변화는 −2점부터 +2점까지예요.</p></header>
+          <div id="card-score-diagrams" class="card-score-diagrams"></div>
+          <div class="diagram-legend"><span class="gold-key">같은 일반 카드</span><span class="blue-key">점수를 세는 4×4 테두리</span></div>
+          <p class="takeaway">일반 카드로 한 턴에 최대 2점. 점수 크기 <strong>6부터</strong> 해당 테두리를 강조해 8점에 닿을 수 있음을 알려줘요.</p>
+        </div>
+        <aside class="notes">
+          <ul><li>균일장 카드 · ↑ 네 개</li><li>윗변만 겹침 / 오른쪽 변만 겹침 / 모서리와 두 변이 겹침</li><li>일반 28장 전체 · 한 영역, 분파별 최대 변화량 2</li><li>한 장이 여러 4×4 영역의 점수에 영향 가능</li><li>6점부터 강조 · 한 장으로 목표 8점에 도달 가능</li></ul>
         </aside>
       </section>
 
@@ -285,20 +302,265 @@
       <section id="symmetry">
         <div class="frame">
           <header><p class="chapter">게임 컨셉</p><h2>화살표를 90° 돌리면<br>두 점수의 크기가 바뀌어요</h2></header>
-          <div class="symmetry">
-            <figure><h3>원래</h3><div id="symmetry-before" class="board board-medium"></div><figcaption id="symmetry-score-before"></figcaption></figure>
-            <span class="connector" aria-hidden="true">↶</span>
-            <figure><h3>90° 반시계</h3><div id="symmetry-after" class="board board-medium"></div><figcaption id="symmetry-score-after"></figcaption></figure>
+          <div class="symmetry-single">
+            <div class="board-shell">
+              <div id="symmetry-board" class="board"></div>
+              <div id="symmetry-effect" class="slide-effects" aria-hidden="true"></div>
+            </div>
+            <div class="symmetry-readout">
+              <div class="symmetry-cycle" id="symmetry-cycle" role="group" aria-label="90도 회전 단계">
+                <span class="symmetry-turn-icon" aria-hidden="true">↶</span>
+                <button type="button" class="sym-step-pill" data-sym-step="0">0°</button>
+                <button type="button" class="sym-step-pill" data-sym-step="1">90°</button>
+                <button type="button" class="sym-step-pill" data-sym-step="2">180°</button>
+                <button type="button" class="sym-step-pill" data-sym-step="3">270°</button>
+              </div>
+              <div class="symmetry-scores" id="symmetry-score"></div>
+              <p class="symmetry-cycle-hint" id="symmetry-phase">4번 돌리면 원래로 돌아와요</p>
+            </div>
           </div>
-          <p class="takeaway">밖으로 향하던 화살표가 돌면, 이번에는 <strong>테두리를 따라</strong> 흘러요.</p>
+          <div class="symmetry-deck"><div id="symmetry-card-pair" aria-label="90° 방향이 다른 덱의 두 카드"></div><p>덱에는 일반 카드마다 <strong>90° 돌린 모양</strong>도 같은 수만큼 들어 있어, 두 진영의 확률이 같아요.</p></div>
         </div>
         <aside class="notes">
-          <ul><li>칸 위치 그대로 · 화살표 방향만 90°</li><li>퍼짐 ↔ 순환</li><li>두 점수의 크기 교환 · 부호는 달라질 수 있음</li><li>덱도 방향 대칭으로 구성</li></ul>
+          <ul><li>칸 위치는 그대로 두고 모든 화살표만 같은 방향으로 90°씩 돌립니다.</li><li>0°(+8/+4) → 90°(−4/+8) → 180°(−8/−4) → 270°(+4/−8) 순서로 발산과 순환의 크기가 번갈아 바뀌고, 4번 돌리면 원래 상태로 돌아옵니다.</li><li>덱에도 일반 카드마다 90° 대응 패턴이 같은 수만큼 들어 있어 두 진영의 조건이 공정합니다.</li></ul>
         </aside>
       </section>
 
       <section id="strategy">
         <div class="frame lore strategy"><header><h2>게임 전략</h2></header></div>
+        <aside class="notes">
+          <ul>
+            <li>이제 기본 규칙을 바탕으로 실제 승률을 가르는 세 가지 핵심 전략을 살펴봅니다.</li>
+            <li>초반 보드 끝 활용법, 2수 안장 시너지, 그리고 상대 손패를 읽는 방어 전략 순서입니다.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section id="strategy-card-edges">
+        <div class="frame strategy-slide">
+          <header>
+            <p class="chapter">01 · 초반 포석</p>
+            <h2>위쪽 균일장의 방향 어드밴티지</h2>
+          </header>
+          <div class="hero-split">
+            <div class="hero-stage" id="strat-edge-single"></div>
+            <div class="hero-side-empty" aria-hidden="true"></div>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul>
+            <li>위쪽 균일장 <code>↑↑/↑↑</code> 하나를 두고 위쪽 테두리(주황)와 오른쪽 테두리(청록)를 비교합니다.</li>
+            <li>위쪽 테두리는 오르비스 +2(2/0), 오른쪽 테두리는 보르텍스 +2(0/2)를 얻습니다.</li>
+            <li>다음 슬라이드로 넘기면 이 두 네모는 제자리에 남고 나머지 23칸이 채워지며 5×5 지도로 확장됩니다.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section id="strategy-advantage-map">
+        <div class="frame strategy-slide">
+          <header>
+            <p class="chapter">01 · 초반 포석</p>
+            <h2>4×4 테두리 25곳의 유불리 지도</h2>
+          </header>
+          <div class="hero-split">
+            <div class="hero-stage" id="strat-adv-full"></div>
+            <div class="adv-side-col">
+              <div class="adv-card-box">
+                <div id="strat-adv-card"></div>
+                <span>균일장 1</span>
+              </div>
+              <aside class="compact-legend">
+                <div class="legend-item">
+                  <strong>색</strong>
+                  <span class="swatch-group"><span class="swatch flux"></span>오르비스 · <span class="swatch curl"></span>보르텍스</span>
+                </div>
+                <div class="legend-item">
+                  <strong>큰 수</strong>
+                  <span>우세 점수 차 (<code>+2</code>, <code>+1</code>, <code>0</code>)</span>
+                </div>
+                <div class="legend-item">
+                  <strong><code>x / y</code></strong>
+                  <span>오르비스 / 보르텍스 점수</span>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul>
+            <li>앞 슬라이드의 두 네모가 그대로 5×5 유불리 지도의 (0,2), (2,4) 칸으로 이어집니다.</li>
+            <li>색상은 우세한 진영, 큰 수는 점수 차, 아래 x/y는 오르비스/보르텍스 점수입니다.</li>
+            <li>중앙에 두면 양쪽 유불리가 대칭이라 상대의 +2 행(4칸)도 함께 열립니다.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section id="strategy-wall-push">
+        <div class="frame strategy-slide">
+          <header>
+            <p class="chapter">01 · 초반 포석</p>
+            <h2>벽 붙이기: 불리한 행 밀어내기</h2>
+          </header>
+          <div class="push-clean-split">
+            <div class="push-board-slot" id="strat-wall-board"></div>
+            <div class="push-map-slot" id="strat-adv-wall"></div>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul>
+            <li>카드를 위쪽 0행 벽에 붙여 두면 노란 테두리 바로 위 빨간 4×4 테두리처럼 위쪽 3개 행(15곳)이 보드 밖으로 밀려납니다.</li>
+            <li>지도에서 빨간 X 친 위쪽 3행이 제외되면서 보르텍스의 0/2 행 전체가 사라집니다.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section id="strategy-overhang-cut">
+        <div class="frame strategy-slide">
+          <header>
+            <p class="chapter">01 · 초반 포석</p>
+            <h2>2×1 잘라내기: 완전한 우위 선점</h2>
+          </header>
+          <div class="push-clean-split">
+            <div class="push-board-slot" id="strat-overhang-board"></div>
+            <div class="push-map-slot" id="strat-adv-overhang"></div>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul>
+            <li>한 칸 더 위로 걸쳐 2×1만 남기면 위쪽 4개 행(20곳)이 모두 보드 밖으로 제외됩니다.</li>
+            <li>보르텍스 우위 칸이 0개가 되고 맨 아래 5곳만 남아 오르비스 2 대 보르텍스 1로 앞섭니다.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section id="strategy-synergy">
+        <div class="frame strategy-slide">
+          <header>
+            <p class="chapter">02 · 2수 시너지</p>
+            <h2>시너지: 안장 + 안장 2수 포석</h2>
+          </header>
+          <div class="synergy-matrix">
+            <article class="panel syn-row">
+              <div class="syn-row-meta">
+                <h3>그리디 포석</h3>
+                <span class="syn-sub">당장 1수 최선</span>
+                <span class="syn-prog">+1 → +2</span>
+              </div>
+              <div class="syn-step">
+                <div class="figure strat-figure" id="strat-syn-g1"></div>
+                <div class="synergy-scores">
+                  <span class="score-chip flux">오르비스 2</span>
+                  <span class="score-chip curl">보르텍스 1</span>
+                  <span class="score-chip gap-chip">+1</span>
+                </div>
+              </div>
+              <div class="synergy-arrow" aria-hidden="true">→</div>
+              <div class="syn-step">
+                <div class="figure strat-figure" id="strat-syn-g2"></div>
+                <div class="synergy-scores">
+                  <span class="score-chip flux">오르비스 4</span>
+                  <span class="score-chip curl">보르텍스 2</span>
+                  <span class="score-chip gap-chip">+2</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="panel flux-panel syn-row">
+              <div class="syn-row-meta">
+                <h3>시너지 포석</h3>
+                <span class="syn-sub accent">보르텍스 성분 상쇄</span>
+                <span class="syn-prog win">0 → +3</span>
+              </div>
+              <div class="syn-step">
+                <div class="figure strat-figure" id="strat-syn-s1"></div>
+                <div class="synergy-scores">
+                  <span class="score-chip flux">오르비스 2</span>
+                  <span class="score-chip curl">보르텍스 2</span>
+                  <span class="score-chip gap-chip">0</span>
+                </div>
+              </div>
+              <div class="synergy-arrow" aria-hidden="true">→</div>
+              <div class="syn-step">
+                <div class="figure strat-figure" id="strat-syn-s2"></div>
+                <div class="synergy-scores">
+                  <span class="score-chip flux">오르비스 4</span>
+                  <span class="score-chip curl">보르텍스 1</span>
+                  <span class="score-chip gap-chip win">+3</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul>
+            <li>위쪽 줄처럼 매 턴 당장 점수차가 가장 큰 구석 2×1 오버행으로 그리디하게 두는 것도 좋은 전략입니다(+1 → +2).</li>
+            <li>하지만 아래쪽 줄처럼 첫수는 2 대 2(격차 0)로 양보하더라도, 몇 수 앞을 보고 보드 안쪽에 두면 2수째 안장 카드가 맞닿은 보르텍스 성분을 상쇄합니다.</li>
+            <li>결과적으로 오르비스 4 대 보르텍스 1(+3)으로 그리디 경로의 최대치(+2)를 역전할 수 있어, 손패 조합에 따라 몇 수 앞을 보는 시너지 포석도 강력한 무기가 됩니다.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section id="strategy-defense-cut">
+        <div class="frame strategy-slide">
+          <header>
+            <p class="chapter">03 · 방어 전략</p>
+            <h2>8점 위협: 급소 두 칸</h2>
+          </header>
+          <div class="def-setup-split">
+            <div class="def-setup-board" id="strat-def-setup"></div>
+            <aside class="compact-legend def-setup-meta">
+              <div class="legend-item">
+                <strong>현재 상황</strong>
+                <span>보르텍스 <strong class="curl">6점</strong> · 테두리 <code>9 / 12</code></span>
+              </div>
+              <div class="legend-item">
+                <strong>깜빡이는 2칸</strong>
+                <span>비워 두면 다음 수에 <strong class="danger-text">8점 완성</strong></span>
+              </div>
+            </aside>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul>
+            <li>실제 대국에서 보르텍스가 4행 2열 테두리에 6점을 만든 상황입니다. 6점 이상이므로 회전 효과가 켜져 있습니다.</li>
+            <li>테두리 12칸 중 9칸이 차 있고, 빨갛게 깜빡이는 오른쪽 변 두 칸이 비어 있습니다.</li>
+            <li>이 두 칸을 그대로 두면 보르텍스가 ↓ 화살표 두 개를 넣어 곧바로 8점으로 승리합니다.</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section id="strategy-defense-seal">
+        <div class="frame strategy-slide">
+          <header>
+            <p class="chapter">03 · 방어 전략</p>
+            <h2>두 가지 방어: 상쇄 vs 칸 채우기</h2>
+          </header>
+          <div class="columns def-zoom-pair">
+            <article class="panel flux-panel def-zoom-card">
+              <h3>반대 방향 성분으로 방어</h3>
+              <div class="figure strat-figure" id="strat-def-counter"></div>
+              <div class="synergy-scores">
+                <span class="score-chip curl">보르텍스 6 → 4</span>
+                <span class="score-chip flux">반대 성분 +1, +1</span>
+              </div>
+            </article>
+            <article class="panel def-zoom-card">
+              <h3>기여 0 · 2칸 채워 봉쇄</h3>
+              <div class="figure strat-figure" id="strat-def-zero"></div>
+              <div class="synergy-scores">
+                <span class="score-chip curl">보르텍스 6 → 6</span>
+                <span class="score-chip flux">11/12칸 · 최대 7점</span>
+              </div>
+            </article>
+          </div>
+        </div>
+        <aside class="notes">
+          <ul>
+            <li>방금 본 4×4 테두리만 확대해 두 가지 방어법을 비교합니다.</li>
+            <li>왼쪽은 깜빡이던 두 칸에 반대 방향 화살표 ↑를 넣어 보르텍스 점수를 6에서 4로 직접 깎아 회전 자체를 멈추는 적극 방어입니다.</li>
+            <li>오른쪽은 보르텍스 기여가 0인 ← 화살표로 두 칸을 채운 경우입니다. 점수는 6점 그대로지만 테두리 11칸이 차고 빈칸이 하나만 남아 일반 카드로는 최대 7점까지만 가능해 8점이 원천 봉쇄됩니다.</li>
+          </ul>
+        </aside>
       </section>
     </div>
   </div>
