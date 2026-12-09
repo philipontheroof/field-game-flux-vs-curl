@@ -28,6 +28,18 @@ body {
 .reveal .slides > section > .notes { display: none; }
 .reveal .controls { color: var(--gold); }
 .reveal .progress { color: #e4b571; }
+.reveal .slide-number {
+  right: auto;
+  left: 12px;
+  bottom: 10px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #0b151fe6;
+  color: var(--gold);
+  font: 650 13px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
 
 .cover {
   display: block;

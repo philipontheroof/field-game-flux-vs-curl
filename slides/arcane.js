@@ -793,6 +793,7 @@ const deckReady = Reveal.initialize({
   hash: true,
   transition: "fade",
   controlsTutorial: false,
+  slideNumber: "c/t",
   plugins: [RevealNotes]
 });
 
