@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2수 시너지 오프닝 · 1수 양보 후 시너지 완성</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --border: #94a3b8;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #d97706;
+      --primary-foreground: #ffffff;
+      --success: #0d9488;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #ea580c;
+      --chart-2: #0d9488;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b151f;
+        --content: #111f2d;
+        --card: #152433;
+        --card-border: #2c4154;
+        --border: #3a5268;
+        --foreground: #f2ede3;
+        --muted-foreground: #9fb2c1;
+        --primary: #f5b971;
+        --primary-foreground: #0b151f;
+        --success: #2dd4bf;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #ffc789;
+        --chart-2: #92e3d7;
+      }
+    }
+    body {
+      background-color: var(--background) !important;
+      color: var(--foreground) !important;
+      max-width: 960px;
+      margin: 0 auto !important;
+      padding: 24px 16px 40px !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    }
+    .bcell {
+      background: color-mix(in srgb, var(--content) 82%, var(--card));
+      border: 1px solid var(--card-border);
+    }
+    .bcell.m1 {
+      background: color-mix(in srgb, var(--chart-1) 24%, var(--card));
+      border-color: var(--chart-1);
+    }
+    .bcell.m2 {
+      background: color-mix(in srgb, var(--success) 28%, var(--card));
+      border-color: var(--success);
+    }
+    .reg-f {
+      border: 2px dashed var(--chart-1);
+      background: color-mix(in srgb, var(--chart-1) 7%, transparent);
+    }
+    .reg-c {
+      border: 2px dotted var(--chart-2);
+      background: color-mix(in srgb, var(--chart-2) 6%, transparent);
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2.5 min-w-0">
+    <!-- Single Compact Control Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div id="caseTabs" class="flex flex-wrap gap-1.5" role="tablist" aria-label="포석 시너지 사례"></div>
+      <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-0.5 shrink-0" role="group" aria-label="단계 보기">
+        <button type="button" id="btnStep1" class="px-2.5 py-1 rounded-md font-semibold transition">1수 후</button>
+        <button type="button" id="btnStep2" class="px-2.5 py-1 rounded-md font-semibold transition">2수 후</button>
+      </div>
+    </div>
+
+    <!-- Side-by-side 2-Column Comparison -->
+    <div class="grid grid-cols-2 gap-3 min-w-0">
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
+          <span class="font-bold text-[var(--muted-foreground)]">그리디 첫수</span>
+          <span id="gScore" class="font-bold tabular-nums px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--card-border)]"></span>
+        </div>
+        <div class="w-full max-w-[196px] mx-auto">
+          <div id="gBoard" class="relative grid grid-cols-8 grid-rows-8 gap-0.5 aspect-square"></div>
+        </div>
+        <div id="gMoveTxt" class="text-xs text-[var(--muted-foreground)] text-center truncate"></div>
+      </div>
+
+      <div class="space-y-1.5 min-w-0 border-l border-[var(--card-border)] pl-3">
+        <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
+          <span class="font-bold text-[var(--success)]">★ 포석 첫수</span>
+          <span id="sScore" class="font-bold tabular-nums px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--success)]"></span>
+        </div>
+        <div class="w-full max-w-[196px] mx-auto">
+          <div id="sBoard" class="relative grid grid-cols-8 grid-rows-8 gap-0.5 aspect-square"></div>
+        </div>
+        <div id="sMoveTxt" class="text-xs text-[var(--foreground)] font-medium text-center truncate"></div>
+      </div>
+    </div>
+
+    <!-- Compact Footer Explanation & Legend -->
+    <div class="pt-2 border-t border-[var(--card-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs text-[var(--muted-foreground)]">
+      <span id="caseSummary" class="leading-snug"></span>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-0 border-t-2 border-dashed border-[var(--chart-1)] inline-block"></span>Flux</span>
+        <span class="inline-flex items-center gap-1"><span class="w-3 h-0 border-t-2 border-dotted border-[var(--chart-2)] inline-block"></span>Curl</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+    const N = 8, DIR = ['↑', '→', '↓', '←'];
+    const cell = (r, c) => r * N + c;
+    const rot = (v, k) => v < 0 ? v : (v + k + 4) % 4;
+    const sign = (v) => (v > 0 ? '+' : '') + v;
+
+    function contrib(v, r, c, top = 0, left = 0, n = 4) {
+      if (v < 0) return { f: 0, g: 0 };
+      let f = 0, g = 0, b = top + n - 1, right = left + n - 1;
+      if (r === top) { f += v === 0 ? 1 : v === 2 ? -1 : 0; g += v === 3 ? 1 : v === 1 ? -1 : 0; }
+      if (r === b) { f += v === 2 ? 1 : v === 0 ? -1 : 0; g += v === 1 ? 1 : v === 3 ? -1 : 0; }
+      if (c === left) { f += v === 3 ? 1 : v === 1 ? -1 : 0; g += v === 2 ? 1 : v === 0 ? -1 : 0; }
+      if (c === right) { f += v === 1 ? 1 : v === 3 ? -1 : 0; g += v === 0 ? 1 : v === 2 ? -1 : 0; }
+      return { f, g };
+    }
+
+    function region(board, top, left, n = 4) {
+      let f = 0, g = 0;
+      for (let r = top; r < top + n; r++) {
+        for (let c = left; c < left + n; c++) {
+          if (r === top || r === top + n - 1 || c === left || c === left + n - 1) {
+            const z = contrib(board[cell(r, c)], r, c, top, left, n);
+            f += z.f; g += z.g;
+          }
+        }
+      }
+      return { r: top, c: left, f, g };
+    }
+
+    function analyze(board) {
+      let bestF = null, bestC = null;
+      for (let r = 0; r <= N - 4; r++) {
+        for (let c = 0; c <= N - 4; c++) {
+          const x = region(board, r, c, 4);
+          if (!bestF || Math.abs(x.f) > Math.abs(bestF.f)) bestF = x;
+          if (!bestC || Math.abs(x.g) > Math.abs(bestC.g)) bestC = x;
+        }
+      }
+      return { bestF, bestC };
+    }
+
+    function apply(board, card, r, c, rd = 1) {
+      const next = board.slice(), changed = [];
+      for (let j = 0; j < 4; j++) {
+        const rr = r + Math.floor(j / 2), cc = c + (j % 2);
+        if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
+        const a = cell(rr, cc), op = card.ops[j];
+        if (typeof op === 'number') {
+          if (next[a] < 0) { next[a] = op; changed.push(a); }
+        } else {
+          const v = rot(next[a], rd);
+          if (v !== next[a]) { next[a] = v; changed.push(a); }
+        }
+      }
+      return { board: next, changed };
+    }
+
+    function fmtPos(r, c) {
+      const r1 = Math.max(0, r), r2 = Math.min(N - 1, r + 1);
+      const c1 = Math.max(0, c), c2 = Math.min(N - 1, c + 1);
+      const cnt = (r2 - r1 + 1) * (c2 - c1 + 1);
+      if (cnt === 4) return `${r + 1}행${c + 1}열`;
+      const rt = r1 === r2 ? `${r1 + 1}행` : `${r1 + 1}~${r2 + 1}행`;
+      const ct = c1 === c2 ? `${c1 + 1}열` : `${c1 + 1}~${c2 + 1}열`;
+      return `${rt}${ct}(${cnt}칸)`;
+    }
+
+    const CASES = [
+      {
+        id: 'cancel',
+        tab: '① 상쇄 (4/1)',
+        c1: { name: '안장점 1', ops: [0, 3, 1, 2] },
+        c2: { name: '방사 바깥', ops: [0, 1, 3, 2] },
+        greedy: { m1: { r: -1, c: 0, rd: 1 }, m2: { r: -1, c: 1, rd: 1 } },
+        setup: { m1: { r: 0, c: 4, rd: 1 }, m2: { r: 0, c: 1, rd: 1 } },
+        note1: '포석은 1수에 Curl 2를 내줘 2/2(0)이지만, 왼쪽을 비워 다음 카드가 붙을 자리를 만듭니다.',
+        note2: '2수 방사 바깥이 1수의 Curl 성분을 상쇄하면서 Flux만 +4로 폭발해 순점수 +3(4/1)으로 역전합니다.'
+      },
+      {
+        id: 'trim',
+        tab: '② 걸치기 (3/1)',
+        c1: { name: '순환 ↻', ops: [1, 2, 0, 3] },
+        c2: { name: '안장점 1', ops: [0, 3, 1, 2] },
+        greedy: { m1: { r: 0, c: 0, rd: 1 }, m2: { r: 3, c: 2, rd: 1 } },
+        setup: { m1: { r: -1, c: 4, rd: 1 }, m2: { r: 0, c: 7, rd: 1 } },
+        note1: '그리디는 2/2를 깝니다. 포석은 2칸 걸치기(1/1)로 내 점수도 낮추되 상대 씨앗을 절반만 남깁니다.',
+        note2: '2수 안장점 1을 오른쪽 변에 걸치면 상대 Curl은 1점으로 묶이고 내 Flux만 3점이 되어 +2(3/1)가 됩니다.'
+      },
+      {
+        id: 'rotate',
+        tab: '③ 회전 (3/2)',
+        c1: { name: '분리·전단 3', ops: [1, 1, 3, 3] },
+        c2: { name: '일괄 회전', ops: ['ROT', 'ROT', 'ROT', 'ROT'] },
+        greedy: { m1: { r: 0, c: -1, rd: 1 }, m2: { r: -1, c: -1, rd: -1 } },
+        setup: { m1: { r: 0, c: 0, rd: 1 }, m2: { r: -1, c: 0, rd: -1 } },
+        note1: '그리디(1/1)와 달리 포석은 Curl용 카드를 4칸 다 깔아 1/2(−1)로 일단 손해를 봅니다.',
+        note2: '윗줄 2칸만 ↺ 90° 회전(1/2→↑/↑)시키면 아랫줄 ←→와 4칸 시너지가 터져 Flux 3점(3/2)까지 올라갑니다.'
+      }
+    ];
+
+    const state = { caseIdx: 0, step: 2 };
+    const $ = (id) => document.getElementById(id);
+
+    function renderSide(boardHost, scoreHost, moveHost, c1, c2, seq, step) {
+      const empty = Array(64).fill(-1);
+      const s1 = apply(empty, c1, seq.m1.r, seq.m1.c, seq.m1.rd);
+      const s2 = step === 2 ? apply(s1.board, c2, seq.m2.r, seq.m2.c, seq.m2.rd) : null;
+      const curBoard = step === 2 ? s2.board : s1.board;
+      const a = analyze(curBoard);
+      const fMax = Math.abs(a.bestF.f), cMax = Math.abs(a.bestC.g);
+      const net = fMax - cMax;
+      $(scoreHost).textContent = `F${fMax}·C${cMax} (${sign(net)})`;
+
+      const m1Set = new Set(s1.changed);
+      const m2Set = new Set(s2 ? s2.changed : []);
+      let html = '';
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const ci = cell(r, c), v = curBoard[ci];
+          const cls = m2Set.has(ci) ? 'm2' : m1Set.has(ci) ? 'm1' : '';
+          html += `<div class="bcell ${cls} rounded-[2px] flex items-center justify-center text-xs font-bold leading-none">${v >= 0 ? DIR[v] : ''}</div>`;
+        }
+      }
+      if (fMax > 0) {
+        html += `<div class="reg-f absolute rounded pointer-events-none" style="left:${(a.bestF.c / N) * 100}%;top:${(a.bestF.r / N) * 100}%;width:50%;height:50%"></div>`;
+      }
+      if (cMax > 0) {
+        html += `<div class="reg-c absolute rounded pointer-events-none" style="left:${(a.bestC.c / N) * 100}%;top:${(a.bestC.r / N) * 100}%;width:50%;height:50%"></div>`;
+      }
+      $(boardHost).innerHTML = html;
+
+      const rotMark = c2.ops[0] === 'ROT' ? (seq.m2.rd === 1 ? '↻' : '↺') : '';
+      $(moveHost).textContent =
+        step === 1
+          ? `1수: ${fmtPos(seq.m1.r, seq.m1.c)}`
+          : `1수 ${fmtPos(seq.m1.r, seq.m1.c)} → 2수 ${fmtPos(seq.m2.r, seq.m2.c)}${rotMark}`;
+    }
+
+    function render() {
+      const item = CASES[state.caseIdx];
+      const actCls = 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]';
+      const idlCls = 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]';
+
+      $('caseTabs').innerHTML = CASES.map((cs, idx) =>
+        `<button type="button" data-ci="${idx}" class="px-2.5 py-1 rounded-md border font-semibold transition ${idx === state.caseIdx ? actCls : idlCls}">${cs.tab}</button>`
+      ).join('');
+
+      const sAct = 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+      const sIdl = 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      $('btnStep1').className = `px-2.5 py-1 rounded-md font-semibold transition ${state.step === 1 ? sAct : sIdl}`;
+      $('btnStep2').className = `px-2.5 py-1 rounded-md font-semibold transition ${state.step === 2 ? sAct : sIdl}`;
+
+      renderSide('gBoard', 'gScore', 'gMoveTxt', item.c1, item.c2, item.greedy, state.step);
+      renderSide('sBoard', 'sScore', 'sMoveTxt', item.c1, item.c2, item.setup, state.step);
+      $('caseSummary').textContent = state.step === 1 ? item.note1 : item.note2;
+    }
+
+    $('caseTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ci]');
+      if (!b) return;
+      state.caseIdx = Number(b.dataset.ci);
+      render();
+    });
+    $('btnStep1').addEventListener('click', () => { state.step = 1; render(); });
+    $('btnStep2').addEventListener('click', () => { state.step = 2; render(); });
+
+    render();
+  </script>
+</body>
+</html>

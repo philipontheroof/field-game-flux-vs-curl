@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FIELD 첫수 가이드 · 카드 중심 5×5 지도 & 9×9 착수 히트맵</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --border: #94a3b8;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #d97706;
+      --primary-foreground: #ffffff;
+      --success: #0d9488;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #ea580c;
+      --chart-2: #0d9488;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b151f;
+        --content: #111f2d;
+        --card: #152433;
+        --card-border: #2c4154;
+        --border: #3a5268;
+        --foreground: #f2ede3;
+        --muted-foreground: #9fb2c1;
+        --primary: #f5b971;
+        --primary-foreground: #0b151f;
+        --success: #2dd4bf;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #ffc789;
+        --chart-2: #92e3d7;
+      }
+    }
+    body {
+      background-color: var(--background) !important;
+      color: var(--foreground) !important;
+      max-width: 960px;
+      margin: 0 auto !important;
+      padding: 24px 16px 40px !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    }
+    .grid-cell {
+      background: color-mix(in srgb, var(--content) 82%, var(--card));
+      border: 1px solid var(--card-border);
+    }
+    .grid-cell.covered {
+      background: color-mix(in srgb, var(--primary) 22%, var(--card));
+      border-color: var(--primary);
+    }
+    .grid-cell.border-focus {
+      background: color-mix(in srgb, var(--chart-1) 18%, var(--card));
+      border-color: var(--chart-1);
+    }
+    .grid-cell.off-card {
+      background: transparent;
+      border: 1px dashed var(--border);
+      opacity: 0.45;
+    }
+    .node-pos-strong {
+      background: color-mix(in srgb, var(--success) 32%, var(--card));
+      border-color: var(--success);
+      color: var(--foreground);
+    }
+    .node-pos-mid {
+      background: color-mix(in srgb, var(--success) 16%, var(--card));
+      border-color: color-mix(in srgb, var(--success) 60%, var(--border));
+      color: var(--foreground);
+    }
+    .node-zero {
+      background: var(--card);
+      border-color: var(--border);
+      color: var(--muted-foreground);
+    }
+    .node-neg {
+      background: color-mix(in srgb, var(--error) 22%, var(--card));
+      border-color: color-mix(in srgb, var(--error) 70%, var(--border));
+      color: var(--foreground);
+    }
+    .cell-cutoff {
+      background: color-mix(in srgb, var(--content) 55%, var(--card));
+      border-style: dashed;
+      border-color: var(--card-border);
+      color: var(--muted-foreground);
+      opacity: 0.42;
+    }
+    .node-best {
+      box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--primary);
+    }
+    .node-selected {
+      transform: translate(-50%, -50%) scale(1.18) !important;
+      z-index: 30 !important;
+      outline: 2px solid var(--foreground);
+      outline-offset: 2px;
+    }
+    .rel-selected {
+      outline: 2px solid var(--foreground);
+      outline-offset: 1px;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    .region-my {
+      border: 2px dashed var(--chart-1);
+      background: color-mix(in srgb, var(--chart-1) 8%, transparent);
+    }
+    .region-opp {
+      border: 2px dotted var(--chart-2);
+      background: color-mix(in srgb, var(--chart-2) 6%, transparent);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-4 min-w-0">
+    <!-- Header & Global Controls -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div class="min-w-0">
+        <h1 class="text-lg md:text-xl font-bold tracking-tight">FIELD 첫수 전략 가이드 · 카드 중심 5×5 지도 & 9×9 히트맵</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          카드를 기준으로 겹치는 <strong class="text-[var(--foreground)]">25개 4×4 테두리(5×5 지도)</strong>를 먼저 보고,
+          불리한 쪽을 보드 밖으로 잘라내는 착수 위치를 찾습니다. (2×2 카드 81곳 전수 100% 동치)
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-1 text-xs" role="group" aria-label="첫수 진영 선택">
+          <button type="button" id="btnPlayer0" class="px-3 py-1.5 rounded-md font-semibold transition">Flux 첫수</button>
+          <button type="button" id="btnPlayer1" class="px-3 py-1.5 rounded-md font-semibold transition">Curl 첫수</button>
+        </div>
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-1 text-xs" role="group" aria-label="히트맵 점수 기준">
+          <button type="button" id="btnMetricNet" class="px-3 py-1.5 rounded-md font-semibold transition">최고점 차 (내−상대)</button>
+          <button type="button" id="btnMetricSum" class="px-3 py-1.5 rounded-md font-semibold transition">25영역 총합차</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Interactive Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: Card Picker + Selected Position Readout -->
+      <section class="lg:col-span-5 space-y-4 min-w-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">1. 카드 선택 (36장 · 고유 패턴 30종)</h2>
+            <span id="familyDeckBadge" class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]"></span>
+          </div>
+
+          <div id="familyTabs" class="flex gap-1.5 overflow-x-auto whitespace-nowrap pb-1 text-xs"></div>
+
+          <div id="cardGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2"></div>
+
+          <div id="freeDirBar" class="hidden pt-2 border-t border-[var(--card-border)] flex items-center justify-between gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)] font-semibold">1×1 화살표 방향</span>
+            <div id="freeDirBtns" class="inline-flex gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Selected Position Readout -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">현재 착수 위치</div>
+              <div id="posTitle" class="text-base font-bold mt-0.5">-</div>
+            </div>
+            <span id="posBadge" class="text-xs font-bold px-2.5 py-1 rounded-full border"></span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">내 최고점</div>
+              <div id="statMyMax" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">상대 최고점</div>
+              <div id="statOppMax" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">순점수 (내−상대)</div>
+              <div id="statNetMax" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2 flex items-center justify-between">
+              <span class="text-[var(--muted-foreground)]">25영역 총합차</span>
+              <strong id="statNetSum" class="tabular-nums">0</strong>
+            </div>
+            <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 py-2 flex items-center justify-between">
+              <span class="text-[var(--muted-foreground)]">생존 / 제외 4×4</span>
+              <strong id="statAliveInfo" class="tabular-nums">-</strong>
+            </div>
+          </div>
+
+          <p id="strategyNote" class="text-xs leading-relaxed text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-3"></p>
+        </div>
+      </section>
+
+      <!-- Right: View Switcher (Card-Centric 5x5 Map OR 8x8 Board + 9x9 Heatmap) -->
+      <section class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--content)] p-1 text-xs" role="tablist" aria-label="분석 뷰 전환">
+            <button type="button" id="tabCard5x5" role="tab" class="px-3 py-1.5 rounded-md font-semibold transition">카드 중심 5×5 지도 (직관)</button>
+            <button type="button" id="tabBoard9x9" role="tab" class="px-3 py-1.5 rounded-md font-semibold transition">8×8 보드 · 9×9 착수 히트맵</button>
+          </div>
+          <button type="button" id="btnJumpBest" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+            ★ 최고 추천 위치 적용
+          </button>
+        </div>
+
+        <!-- View A: Card-Centric 5x5 Map -->
+        <div id="viewCard5x5" class="space-y-3">
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed bg-[var(--content)] border border-[var(--card-border)] rounded-lg p-2.5">
+            아래 5×5 격자는 <strong class="text-[var(--foreground)]">카드를 고정한 채</strong> 그 카드에 걸치는 <strong class="text-[var(--foreground)]">25개 4×4 테두리</strong> 각각의 점수(|내| − |상대|)입니다.
+            아래 위치 프리셋(또는 9×9 히트맵)을 누르면 <strong class="text-[var(--foreground)]">보드 밖으로 잘려 제외되는 행·열이 실시간으로 흐려집니다.</strong>
+          </p>
+
+          <div id="presetBar" class="flex flex-wrap gap-1.5 text-xs"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start pt-1">
+            <!-- 5x5 Relative Matrix -->
+            <div class="md:col-span-7 space-y-2 min-w-0">
+              <div class="text-xs text-center font-semibold text-[var(--muted-foreground)]" id="relHeaderTop">↑ 카드 위쪽에 걸치는 4×4 테두리</div>
+              <div class="flex items-center gap-2">
+                <div class="text-xs font-semibold text-[var(--muted-foreground)] hidden sm:block shrink-0" style="writing-mode:vertical-rl;transform:rotate(180deg)">← 카드 왼쪽</div>
+                <div id="relGrid5x5" class="grid grid-cols-5 gap-1.5 flex-1"></div>
+                <div class="text-xs font-semibold text-[var(--muted-foreground)] hidden sm:block shrink-0" style="writing-mode:vertical-rl">카드 오른쪽 →</div>
+              </div>
+              <div class="text-xs text-center font-semibold text-[var(--muted-foreground)]" id="relHeaderBottom">↓ 카드 아래쪽에 걸치는 4×4 테두리</div>
+            </div>
+
+            <!-- 8x8 Relative Overlap Inspector -->
+            <div class="md:col-span-5 bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3 space-y-2.5 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold">선택한 4×4 겹침 모양</span>
+                <span id="relStatusBadge" class="text-xs font-bold px-2 py-0.5 rounded-full border"></span>
+              </div>
+              <div class="w-full max-w-[230px] mx-auto">
+                <div id="relMiniBoard" class="relative grid grid-cols-8 grid-rows-8 gap-0.5 aspect-square"></div>
+              </div>
+              <div class="text-xs space-y-1 border-t border-[var(--card-border)] pt-2">
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">이 4×4 테두리 점수</span>
+                  <strong id="relWindowScore" class="tabular-nums">-</strong>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[var(--muted-foreground)]">순기여 (|내| − |상대|)</span>
+                  <strong id="relWindowNet" class="tabular-nums">-</strong>
+                </div>
+                <p id="relWindowDesc" class="text-xs text-[var(--muted-foreground)] pt-1 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- View B: 8x8 Board + 9x9 Intersection Heatmap -->
+        <div id="viewBoard9x9" class="hidden space-y-3">
+          <div>
+            <h2 class="text-sm font-bold">위치별 점수 히트맵 (<span id="boardModeLabel">9×9 교차점 81곳</span>)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">원형 점을 클릭하면 해당 위치 착수 결과, 4×4 최대 점수 영역, 그리고 5×5 지도에서 잘리는 부분이 함께 연동됩니다.</p>
+          </div>
+
+          <div class="w-full max-w-[500px] mx-auto px-5 py-6 sm:px-7 sm:py-7">
+            <div id="boardBox" class="relative w-full aspect-square select-none">
+              <div id="boardGrid" class="grid grid-cols-8 grid-rows-8 gap-0.5 w-full h-full"></div>
+              <div id="regionOverlay" class="absolute inset-0 pointer-events-none"></div>
+              <div id="nodeOverlay" class="absolute inset-0"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full node-pos-strong border inline-block"></span>유리 (+1 / 고득점)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full node-zero border inline-block"></span>동률 (0)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full node-neg border inline-block"></span>불리 (−1 이하)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-[var(--primary)] inline-block"></span>★ 최적</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-4 h-0 border-t-2 border-dashed border-[var(--chart-1)] inline-block"></span><span id="legendMy">내 4×4</span></span>
+              <span class="inline-flex items-center gap-1"><span class="w-4 h-0 border-t-2 border-dotted border-[var(--chart-2)] inline-block"></span><span id="legendOpp">상대 4×4</span></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Summary Table Across All 30 Unique Cards -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">3. 전체 카드별 첫수 요약표 (<span id="tablePlayerLabel">Flux 기준</span>)</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">행을 클릭하면 위 지도·히트맵에서 해당 카드의 최적 자리를 바로 확인할 수 있습니다.</p>
+        </div>
+        <span class="text-xs text-[var(--muted-foreground)]">정렬: 최고 순점수 → 내 최고점 → 25영역 총합차</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse min-w-[700px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 px-2.5 font-semibold">카드</th>
+              <th class="py-2 px-2.5 font-semibold">모양</th>
+              <th class="py-2 px-2.5 font-semibold text-center">최고 순점수</th>
+              <th class="py-2 px-2.5 font-semibold text-center">내 / 상대</th>
+              <th class="py-2 px-2.5 font-semibold text-center">최대 25영역 차</th>
+              <th class="py-2 px-2.5 font-semibold">최적 위치 (동률 수 · 대표 좌표)</th>
+              <th class="py-2 px-2.5 font-semibold">5×5 지도 해석 / 핵심 포인트</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody" class="divide-y divide-[var(--card-border)]"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    'use strict';
+    const N = 8, DIR = ['↑', '→', '↓', '←'];
+    const cell = (r, c, n = N) => r * n + c;
+    const rot = (v, k) => v < 0 ? v : (v + k + 4) % 4;
+    const sign = (v) => (v > 0 ? '+' : '') + v;
+    const defaults = {
+      uniform: { name: '균일장', base: [0, 0, 0, 0], size: 2, deckCount: 4 },
+      cycle: { name: '순환·방사', base: [1, 2, 0, 3], size: 2, deckCount: 4 },
+      saddle: { name: '안장점', base: [0, 3, 1, 2], size: 2, deckCount: 4 },
+      shear: { name: '분리·전단', base: [0, 0, 2, 2], size: 2, deckCount: 8 },
+      diag: { name: '대각 합류', base: [0, 1, 1, 0], size: 2, deckCount: 8 },
+      free: { name: '재설정·소거', size: 1, deckCount: 4 },
+      rotate: { name: '일괄 회전', size: 2, deckCount: 4 }
+    };
+    const FAMILIES = ['uniform', 'cycle', 'saddle', 'shear', 'diag', 'free', 'rotate'];
+
+    function rotate2x2Spatial(ops, k) {
+      let cur = ops.slice();
+      for (let i = 0; i < k; i++) cur = [rot(cur[2], 1), rot(cur[0], 1), rot(cur[3], 1), rot(cur[1], 1)];
+      return cur;
+    }
+
+    function makeDeck() {
+      let k = 0, out = [];
+      const cycleNames = ['순환 ↻', '방사 안쪽', '순환 ↺', '방사 바깥'];
+      for (const type of ['uniform', 'cycle', 'saddle', 'shear', 'diag']) {
+        const seen = new Set();
+        let idx = 0;
+        for (let d = 0; d < 4; d++) {
+          const dOps = defaults[type].base.map((a) => rot(a, d));
+          for (let s = 0; s < 4; s++) {
+            const ops = rotate2x2Spatial(dOps, s), key = ops.join(',');
+            if (seen.has(key)) continue;
+            seen.add(key);
+            out.push({ id: k++, type, ops, name: type === 'cycle' ? cycleNames[idx] : defaults[type].name + ' ' + (idx + 1) });
+            idx++;
+          }
+        }
+      }
+      for (let a = 0; a < 4; a++) out.push({ id: k++, type: 'free', ops: ['FREE'], name: '재설정·소거' });
+      for (let a = 0; a < 4; a++) out.push({ id: k++, type: 'rotate', ops: ['ROT', 'ROT', 'ROT', 'ROT'], name: '일괄 회전' });
+      return out;
+    }
+
+    function contrib(v, r, c, top = 0, left = 0, n = 4) {
+      if (v < 0) return { f: 0, g: 0 };
+      let f = 0, g = 0, b = top + n - 1, right = left + n - 1;
+      if (r === top) { f += v === 0 ? 1 : v === 2 ? -1 : 0; g += v === 3 ? 1 : v === 1 ? -1 : 0; }
+      if (r === b) { f += v === 2 ? 1 : v === 0 ? -1 : 0; g += v === 1 ? 1 : v === 3 ? -1 : 0; }
+      if (c === left) { f += v === 3 ? 1 : v === 1 ? -1 : 0; g += v === 2 ? 1 : v === 0 ? -1 : 0; }
+      if (c === right) { f += v === 1 ? 1 : v === 3 ? -1 : 0; g += v === 0 ? 1 : v === 2 ? -1 : 0; }
+      return { f, g };
+    }
+
+    function region(board, top, left, n = 4, width = N) {
+      let f = 0, g = 0;
+      for (let r = top; r < top + n; r++) {
+        for (let c = left; c < left + n; c++) {
+          if (r === top || r === top + n - 1 || c === left || c === left + n - 1) {
+            const z = contrib(board[cell(r, c, width)], r, c, top, left, n);
+            f += z.f; g += z.g;
+          }
+        }
+      }
+      return { r: top, c: left, f, g };
+    }
+
+    function analyze(board, n = 4, width = N) {
+      let bestF = null, bestC = null, scores = [];
+      for (let r = 0; r <= width - n; r++) {
+        for (let c = 0; c <= width - n; c++) {
+          const x = region(board, r, c, n, width);
+          scores.push(x);
+          if (!bestF || Math.abs(x.f) > Math.abs(bestF.f)) bestF = x;
+          if (!bestC || Math.abs(x.g) > Math.abs(bestC.g)) bestC = x;
+        }
+      }
+      return { scores, bestF, bestC };
+    }
+
+    function apply(board, card, r, c, fd = 0, rd = 1) {
+      const size = defaults[card.type].size;
+      if (size === 1) {
+        if (r < 0 || c < 0 || r >= N || c >= N) return null;
+      } else if (r < -1 || c < -1 || r >= N || c >= N) {
+        return null;
+      }
+      const next = board.slice(), covered = [];
+      for (let j = 0; j < card.ops.length; j++) {
+        const rr = r + Math.floor(j / size), cc = c + j % size;
+        if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
+        const a = cell(rr, cc), op = card.ops[j];
+        covered.push(a);
+        if (typeof op === 'number') {
+          if (next[a] < 0) next[a] = op;
+        } else if (op === 'FREE') {
+          next[a] = fd;
+        } else {
+          next[a] = rot(next[a], rd);
+        }
+      }
+      return { board: next, covered, offboard: card.ops.length - covered.length };
+    }
+
+    function fmtPos(r, c, size) {
+      if (size === 1) return `${r + 1}행 ${c + 1}열`;
+      const r1 = Math.max(0, r), r2 = Math.min(N - 1, r + size - 1);
+      const c1 = Math.max(0, c), c2 = Math.min(N - 1, c + size - 1);
+      const cnt = (r2 - r1 + 1) * (c2 - c1 + 1);
+      if (cnt === 4) return `${r + 1}행 ${c + 1}열`;
+      const rTxt = r1 === r2 ? `${r1 + 1}행` : `${r1 + 1}~${r2 + 1}행`;
+      const cTxt = c1 === c2 ? `${c1 + 1}열` : `${c1 + 1}~${c2 + 1}열`;
+      return `${rTxt} ${cTxt} (${cnt}칸 걸치기)`;
+    }
+
+    const FULL_DECK = makeDeck();
+    const UNIQUE_CARDS = [];
+    {
+      const seen = new Set();
+      for (const c of FULL_DECK) {
+        const key = `${c.type}:${c.ops.join(',')}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        UNIQUE_CARDS.push(c);
+      }
+    }
+
+    const EMPTY_BOARD = Array(64).fill(-1);
+    const cache = new Map();
+    const relCache = new Map();
+
+    // Exact 5x5 card-centric map (card fixed at (3,3), evaluating all 25 4x4 regions top=0..4, left=0..4)
+    function getCardCentric5x5(player, card, freeDir = 0) {
+      const key = `${player}:${card.type}:${card.ops.join(',')}:${card.type === 'free' ? freeDir : 0}`;
+      if (relCache.has(key)) return relCache.get(key);
+      const sim = apply(EMPTY_BOARD, card, 3, 3, freeDir, 1);
+      const a = analyze(sim.board);
+      const cells = a.scores.map((sc) => {
+        const fAbs = Math.abs(sc.f), gAbs = Math.abs(sc.g);
+        const myAbs = player === 0 ? fAbs : gAbs;
+        const oppAbs = player === 0 ? gAbs : fAbs;
+        return {
+          gr: sc.r,
+          gc: sc.c,
+          f: sc.f,
+          g: sc.g,
+          myAbs,
+          oppAbs,
+          net: myAbs - oppAbs
+        };
+      });
+      const out = { cells, baseBoard: sim.board };
+      relCache.set(key, out);
+      return out;
+    }
+
+    // Given placement (pr, pc), compute exact surviving subset of 5x5 map:
+    // wr = pr + gr - 3 in 0..4, wc = pc + gc - 3 in 0..4
+    function isRelAlive(gr, gc, pr, pc) {
+      const wr = pr + gr - 3, wc = pc + gc - 3;
+      return wr >= 0 && wr <= 4 && wc >= 0 && wc <= 4;
+    }
+
+    function evaluateCard(player, card, freeDir = 0) {
+      const key = `${player}:${card.type}:${card.ops.join(',')}:${card.type === 'free' ? freeDir : 0}`;
+      if (cache.has(key)) return cache.get(key);
+
+      const isFree = card.type === 'free';
+      const minCoord = isFree ? 0 : -1;
+      const points = [];
+
+      for (let r = minCoord; r < N; r++) {
+        for (let c = minCoord; c < N; c++) {
+          const sim = apply(EMPTY_BOARD, card, r, c, freeDir, 1);
+          const a = analyze(sim.board);
+          const fMax = Math.abs(a.bestF.f), cMax = Math.abs(a.bestC.g);
+          const myMax = player === 0 ? fMax : cMax;
+          const oppMax = player === 0 ? cMax : fMax;
+          let mySum = 0, oppSum = 0, myBestCnt = 0;
+          for (const sc of a.scores) {
+            const mv = Math.abs(player === 0 ? sc.f : sc.g);
+            const ov = Math.abs(player === 0 ? sc.g : sc.f);
+            mySum += mv; oppSum += ov;
+            if (mv === myMax && myMax > 0) myBestCnt++;
+          }
+          points.push({
+            r, c,
+            board: sim.board,
+            covered: sim.covered,
+            offboard: sim.offboard,
+            myMax, oppMax,
+            netMax: myMax - oppMax,
+            mySum, oppSum,
+            netSum: mySum - oppSum,
+            myBestCnt,
+            bestMyRegion: player === 0 ? a.bestF : a.bestC,
+            bestOppRegion: player === 0 ? a.bestC : a.bestF
+          });
+        }
+      }
+
+      let bestPoint = points[0];
+      for (const pt of points) {
+        if (
+          pt.netMax > bestPoint.netMax ||
+          (pt.netMax === bestPoint.netMax && pt.myMax > bestPoint.myMax) ||
+          (pt.netMax === bestPoint.netMax && pt.myMax === bestPoint.myMax && pt.netSum > bestPoint.netSum) ||
+          (pt.netMax === bestPoint.netMax && pt.myMax === bestPoint.myMax && pt.netSum === bestPoint.netSum && pt.myBestCnt > bestPoint.myBestCnt)
+        ) {
+          bestPoint = pt;
+        }
+      }
+
+      const topComposite = points.filter(
+        (p) => p.netMax === bestPoint.netMax && p.myMax === bestPoint.myMax && p.netSum === bestPoint.netSum
+      );
+      const maxNetSumPt = points.reduce((acc, p) => (p.netSum > acc.netSum ? p : acc), points[0]);
+
+      const res = { points, bestPoint, topComposite, maxNetSumPt };
+      cache.set(key, res);
+      return res;
+    }
+
+    function explainPosition(player, card, pt) {
+      const oppName = player === 0 ? 'Curl' : 'Flux';
+      if (card.type === 'rotate') {
+        return '빈 보드에는 회전할 화살표가 없어 어느 곳에 두어도 5×5 지도 25곳 모두 0점입니다.';
+      }
+      if (card.type === 'free') {
+        return `1×1 카드는 한 칸만 채우므로 겹치는 4×4마다 ${player === 0 ? 'Flux' : 'Curl'}와 ${oppName}가 같이 ±1씩 생겨 최고 순점수가 0입니다. 첫수보다는 중·후반 돌파나 방어용으로 아껴두는 편이 좋습니다.`;
+      }
+      if (pt.covered.length === 1) {
+        return '꼭짓점 1칸 걸치기는 카드의 3칸이 잘려 나가 내 최고점도 1점에 머무릅니다. 보통 2칸 걸치기나 4칸 배치가 유리합니다.';
+      }
+      if (card.type === 'uniform') {
+        return pt.netMax > 0
+          ? '5×5 지도에서 정가운데(−2) 줄을 보드 밖으로 잘라낸 2칸 걸치기입니다! 불리한 양옆 4×4가 사라져 내 2점 · 상대 1점(+1)만 남습니다.'
+          : '4칸을 다 보드 안에 두면 5×5 지도의 좌우(−2) 또는 상하 2점 영역이 같이 살아나 2 vs 2 동률이 됩니다. 불리한 변에 2칸만 걸치면 +1 리드가 됩니다.';
+      }
+      if (card.type === 'saddle') {
+        return pt.netMax > 0
+          ? '5×5 지도의 사방 모서리에 +1과 −1이 교차합니다. 카드가 유리한 변에 2칸만 걸치면 불리한 −2 영역을 보드 밖으로 날려 +1을 잡습니다.'
+          : '4칸을 전부 안에 두면 +2와 −2 4×4가 대칭으로 함께 존재합니다. 유리한 쪽 변에 2칸 걸치기를 해 보세요.';
+      }
+      if (card.type === 'shear') {
+        if (pt.netMax > 0) {
+          return pt.r === 3 && pt.c === 3
+            ? '5×5 지도 전체에 음수(불리한 4×4)가 0개입니다! 정중앙(4행 4열)에 두어 25곳 모두 살리면 2점 영역 12개를 동시에 선점(총합 +24)합니다.'
+            : '이 분리·전단 카드는 5×5 지도에 음수가 전혀 없어 내부 49곳 어디든 +1(2/1)입니다. 중앙(4행 4열)에 가까울수록 더 많은 영역을 장악합니다.';
+        }
+        return '이 방향은 상대에게 유리한 4×4가 많은 패턴입니다. 보드 안에 두면 상대에게 2점을 주므로, 1칸 걸치기 등으로 상대 2점 생성을 막는 것이 최선입니다.';
+      }
+      if (card.type === 'diag') {
+        return pt.netMax > 0
+          ? '5×5 지도의 한쪽 대각선 사분면은 +2, 반대쪽 대각선 사분면은 −2입니다. 카드를 +2 반대편 구석으로 밀어 −2 사분면을 보드 밖으로 잘라냈습니다!'
+          : '이 위치에서는 5×5 지도에서 상대에게 유리한 −2 사분면이 보드 안에 살아남았습니다. 반대편 구석·모서리로 밀어 잘라내 보세요.';
+      }
+      if (card.type === 'cycle') {
+        return '순환·방사 카드는 5×5 지도의 +2/+1 영역과 −2/−1 영역이 대칭이라 어디에 두어도 2 vs 2 동률입니다. 가장자리 8곳에서만 총합 기준 +1의 미세한 차이가 납니다.';
+      }
+      return '';
+    }
+
+    function shortTip(player, card, evalRes) {
+      const bp = evalRes.bestPoint;
+      if (card.type === 'rotate') return '빈 보드 0점 (중·후반용)';
+      if (card.type === 'free') return '모두 1 vs 1 동률 (아껴두기)';
+      if (card.type === 'uniform') return '가운데 −2 줄을 자르는 변 2칸 걸치기 (+1)';
+      if (card.type === 'saddle') return '유리한 변 2칸 걸치기로 − 영역 제거 (+1)';
+      if (card.type === 'cycle') return '대칭형 2 vs 2 동률 (총합 +1 자리 8곳)';
+      if (card.type === 'shear') return bp.netMax > 0 ? '음수 0개! 정중앙(4,4) 두면 총합 +24' : '상대 유리형 · 걸치기로 2점 차단';
+      if (card.type === 'diag') return '반대편 구석으로 밀어 −2 사분면 잘라내기 (+1)';
+      return '';
+    }
+
+    const state = {
+      player: 0,
+      metric: 'netMax',
+      view: 'card5x5', // 'card5x5' | 'board9x9'
+      family: 'uniform',
+      cardId: UNIQUE_CARDS.find((c) => c.type === 'uniform').id,
+      freeDir: 0,
+      selectedPos: null,
+      selectedRel: { gr: 0, gc: 2 }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const getCard = () => UNIQUE_CARDS.find((c) => c.id === state.cardId) || UNIQUE_CARDS[0];
+
+    function pickBestAliveRel(card, pr, pc) {
+      const map5 = getCardCentric5x5(state.player, card, state.freeDir);
+      const alive = map5.cells.filter((c) => isRelAlive(c.gr, c.gc, pr, pc));
+      const pool = alive.length ? alive : map5.cells;
+      let best = pool[0];
+      for (const c of pool) {
+        if (c.net > best.net || (c.net === best.net && c.myAbs > best.myAbs)) best = c;
+      }
+      state.selectedRel = { gr: best.gr, gc: best.gc };
+    }
+
+    function selectBestForCurrentCard() {
+      const card = getCard();
+      const ev = evaluateCard(state.player, card, state.freeDir);
+      state.selectedPos = { r: ev.bestPoint.r, c: ev.bestPoint.c };
+      pickBestAliveRel(card, state.selectedPos.r, state.selectedPos.c);
+    }
+
+    function miniPatternHTML(ops, size) {
+      if (size === 1) {
+        return `<div class="w-9 h-9 rounded border border-[var(--border)] bg-[var(--content)] grid place-items-center text-base font-bold">✳</div>`;
+      }
+      if (ops[0] === 'ROT') {
+        return `<div class="grid grid-cols-2 gap-0.5 w-9 h-9">${ops.map(() => `<span class="rounded bg-[var(--content)] border border-[var(--border)] grid place-items-center text-xs font-bold">↻</span>`).join('')}</div>`;
+      }
+      return `<div class="grid grid-cols-2 gap-0.5 w-9 h-9">${ops.map((v) => `<span class="rounded bg-[var(--content)] border border-[var(--border)] grid place-items-center text-xs font-bold">${DIR[v]}</span>`).join('')}</div>`;
+    }
+
+    function renderControls() {
+      const activeCls = 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm';
+      const idleCls = 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+      $('btnPlayer0').className = `px-3 py-1.5 rounded-md font-semibold transition ${state.player === 0 ? activeCls : idleCls}`;
+      $('btnPlayer1').className = `px-3 py-1.5 rounded-md font-semibold transition ${state.player === 1 ? activeCls : idleCls}`;
+      $('btnMetricNet').className = `px-3 py-1.5 rounded-md font-semibold transition ${state.metric === 'netMax' ? activeCls : idleCls}`;
+      $('btnMetricSum').className = `px-3 py-1.5 rounded-md font-semibold transition ${state.metric === 'netSum' ? activeCls : idleCls}`;
+      $('tabCard5x5').className = `px-3 py-1.5 rounded-md font-semibold transition ${state.view === 'card5x5' ? activeCls : idleCls}`;
+      $('tabBoard9x9').className = `px-3 py-1.5 rounded-md font-semibold transition ${state.view === 'board9x9' ? activeCls : idleCls}`;
+
+      if (state.view === 'card5x5') {
+        $('viewCard5x5').classList.remove('hidden');
+        $('viewBoard9x9').classList.add('hidden');
+      } else {
+        $('viewCard5x5').classList.add('hidden');
+        $('viewBoard9x9').classList.remove('hidden');
+      }
+
+      $('legendMy').textContent = state.player === 0 ? 'Flux 최고 4×4' : 'Curl 최고 4×4';
+      $('legendOpp').textContent = state.player === 0 ? 'Curl 최고 4×4' : 'Flux 최고 4×4';
+      $('tablePlayerLabel').textContent = state.player === 0 ? 'Flux 첫수 기준' : 'Curl 첫수 기준';
+    }
+
+    function renderCardPicker() {
+      $('familyTabs').innerHTML = FAMILIES.map((fam) => {
+        const active = state.family === fam;
+        return `<button type="button" data-fam="${fam}" class="px-2.5 py-1.5 rounded-lg border font-semibold transition ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+        }">${defaults[fam].name}</button>`;
+      }).join('');
+
+      const famCards = UNIQUE_CARDS.filter((c) => c.type === state.family);
+      $('familyDeckBadge').textContent = `덱 ${defaults[state.family].deckCount}장 (${famCards.length}종)`;
+
+      $('cardGrid').innerHTML = famCards.map((c) => {
+        const ev = evaluateCard(state.player, c, state.freeDir);
+        const bp = ev.bestPoint;
+        const selected = c.id === state.cardId;
+        const badgeCls = bp.netMax > 0 ? 'node-pos-strong' : bp.netSum > 0 ? 'node-pos-mid' : 'node-zero';
+        const badgeTxt = c.type === 'rotate' ? '0점' : `${sign(bp.netMax)} (${bp.myMax}/${bp.oppMax})`;
+        return `<button type="button" data-card-id="${c.id}" class="flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left transition ${
+          selected
+            ? 'bg-[var(--content)] border-[var(--primary)] ring-1 ring-[var(--primary)]'
+            : 'bg-[var(--content)]/60 border-[var(--card-border)] hover:border-[var(--border)]'
+        }">
+          <div class="flex items-center gap-2 min-w-0">
+            ${miniPatternHTML(c.ops, defaults[c.type].size)}
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${c.name}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${defaults[c.type].size === 1 ? '1×1' : '2×2'} · 총합 ${sign(ev.maxNetSumPt.netSum)}</div>
+            </div>
+          </div>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-md border shrink-0 tabular-nums ${badgeCls}">${badgeTxt}</span>
+        </button>`;
+      }).join('');
+
+      const curCard = getCard();
+      if (curCard.type === 'free') {
+        $('freeDirBar').classList.remove('hidden');
+        $('freeDirBtns').innerHTML = DIR.map((d, idx) => `
+          <button type="button" data-fdir="${idx}" class="w-8 h-8 rounded-lg border text-sm font-bold transition ${
+            state.freeDir === idx
+              ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+              : 'bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]'
+          }">${d}</button>
+        `).join('');
+      } else {
+        $('freeDirBar').classList.add('hidden');
+      }
+    }
+
+    function renderReadout(card, ev, selPt) {
+      const isFree = card.type === 'free';
+      const posTxt = fmtPos(selPt.r, selPt.c, defaults[card.type].size) + (isFree ? ` (${DIR[state.freeDir]})` : '');
+      $('posTitle').textContent = posTxt;
+
+      const bestSet = new Set(ev.topComposite.map((p) => `${p.r},${p.c}`));
+      const isTopChoice = bestSet.has(`${selPt.r},${selPt.c}`) && (ev.bestPoint.netMax > 0 || ev.bestPoint.netSum > 0);
+      const pBadge = $('posBadge');
+      if (isTopChoice) {
+        pBadge.textContent = '★ 최적 추천';
+        pBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full border node-pos-strong';
+      } else if (selPt.netMax > 0) {
+        pBadge.textContent = '유리 (+1)';
+        pBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full border node-pos-mid';
+      } else if (selPt.netMax < 0) {
+        pBadge.textContent = '상대 유리 (−1)';
+        pBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full border node-neg';
+      } else {
+        pBadge.textContent = '동률 (0)';
+        pBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full border node-zero';
+      }
+
+      const map5 = getCardCentric5x5(state.player, card, state.freeDir);
+      let aliveCnt = 0, cutNegCnt = 0;
+      for (const c of map5.cells) {
+        if (isRelAlive(c.gr, c.gc, selPt.r, selPt.c)) aliveCnt++;
+        else if (c.net < 0) cutNegCnt++;
+      }
+
+      $('statMyMax').textContent = selPt.myMax;
+      $('statOppMax').textContent = selPt.oppMax;
+      $('statNetMax').textContent = sign(selPt.netMax);
+      $('statNetSum').textContent = `${sign(selPt.netSum)} (${selPt.mySum} vs ${selPt.oppSum})`;
+      $('statAliveInfo').textContent = `${aliveCnt}곳 생존 · 음수 ${cutNegCnt}곳 제외`;
+      $('strategyNote').textContent = explainPosition(state.player, card, selPt);
+    }
+
+    function renderCard5x5View(card, ev, selPt) {
+      const isFree = card.type === 'free';
+      const presets = isFree
+        ? [
+            { label: '★ 최적', r: ev.bestPoint.r, c: ev.bestPoint.c },
+            { label: '정중앙 (4,4)', r: 3, c: 3 },
+            { label: '윗변 (1,4)', r: 0, c: 3 },
+            { label: '왼쪽 위 (1,1)', r: 0, c: 0 },
+            { label: '오른쪽 아래 (8,8)', r: 7, c: 7 }
+          ]
+        : [
+            { label: '★ 최적 추천', r: ev.bestPoint.r, c: ev.bestPoint.c },
+            { label: '정중앙 (4,4)', r: 3, c: 3 },
+            { label: '윗변 2칸 걸치기', r: -1, c: 3 },
+            { label: '아랫변 2칸 걸치기', r: 7, c: 3 },
+            { label: '왼쪽 2칸 걸치기', r: 3, c: -1 },
+            { label: '오른쪽 2칸 걸치기', r: 3, c: 7 },
+            { label: '좌상 구석', r: 0, c: 0 },
+            { label: '우상 구석', r: 0, c: 6 },
+            { label: '좌하 구석', r: 6, c: 0 }
+          ];
+
+      $('presetBar').innerHTML = presets.map((p) => {
+        const active = p.r === selPt.r && p.c === selPt.c;
+        return `<button type="button" data-pr="${p.r}" data-pc="${p.c}" class="px-2.5 py-1 rounded-lg border font-semibold transition ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]'
+        }">${p.label}</button>`;
+      }).join('');
+
+      const map5 = getCardCentric5x5(state.player, card, state.freeDir);
+
+      $('relGrid5x5').innerHTML = map5.cells.map((rc) => {
+        const alive = isRelAlive(rc.gr, rc.gc, selPt.r, selPt.c);
+        const isSel = rc.gr === state.selectedRel.gr && rc.gc === state.selectedRel.gc;
+        let cls = 'node-zero';
+        if (!alive) cls = 'cell-cutoff';
+        else if (rc.net >= 2) cls = 'node-pos-strong';
+        else if (rc.net === 1) cls = 'node-pos-mid';
+        else if (rc.net < 0) cls = 'node-neg';
+
+        return `<button type="button" data-gr="${rc.gr}" data-gc="${rc.gc}"
+          class="aspect-square rounded-lg border p-1 flex flex-col items-center justify-center transition ${cls} ${isSel ? 'rel-selected' : 'hover:scale-[1.03]'}"
+          title="${alive ? '보드 안 생존 4×4' : '보드 밖으로 잘려 제외됨'} · Flux ${sign(rc.f)} · Curl ${sign(rc.g)}">
+          <span class="text-sm font-bold tabular-nums leading-tight ${!alive ? 'line-through' : ''}">${sign(rc.net)}</span>
+          <span class="text-xs tabular-nums ${alive ? 'text-[var(--muted-foreground)]' : ''}">${alive ? `${rc.myAbs}/${rc.oppAbs}` : '밖'}</span>
+        </button>`;
+      }).join('');
+
+      // 8x8 Relative Overlap Inspector: card anchored at (3,3) [or 1x1 at (3,3)], window at top=gr, left=gc
+      const selRelCell =
+        map5.cells.find((c) => c.gr === state.selectedRel.gr && c.gc === state.selectedRel.gc) || map5.cells[0];
+      const alive = isRelAlive(selRelCell.gr, selRelCell.gc, selPt.r, selPt.c);
+
+      // Compute which of the 2x2 cells at (3,3) are inside the board when placed at (selPt.r, selPt.c)
+      const cardOffsetInBoard = (rr, cc) => {
+        if (isFree) return rr === 3 && cc === 3;
+        const dr = rr - 3, dc = cc - 3;
+        const br = selPt.r + dr, bc = selPt.c + dc;
+        return br >= 0 && br < N && bc >= 0 && bc < N;
+      };
+
+      let miniHTML = '';
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const ci = cell(r, c);
+          const v = map5.baseBoard[ci];
+          const inCard = v >= 0;
+          const cardKept = inCard && cardOffsetInBoard(r, c);
+          const inWin = r >= selRelCell.gr && r < selRelCell.gr + 4 && c >= selRelCell.gc && c < selRelCell.gc + 4;
+          const onWinBorder =
+            inWin && (r === selRelCell.gr || r === selRelCell.gr + 3 || c === selRelCell.gc || c === selRelCell.gc + 3);
+          let cls = 'grid-cell';
+          if (inCard && !cardKept) cls = 'off-card';
+          else if (inCard) cls = 'grid-cell covered';
+          else if (onWinBorder) cls = 'grid-cell border-focus';
+
+          miniHTML += `<div class="rounded flex items-center justify-center text-xs font-bold ${cls}">${inCard ? DIR[v] : ''}</div>`;
+        }
+      }
+      miniHTML += `<div class="region-my absolute rounded pointer-events-none" style="left:${(selRelCell.gc / N) * 100}%;top:${(selRelCell.gr / N) * 100}%;width:50%;height:50%"></div>`;
+      $('relMiniBoard').innerHTML = miniHTML;
+
+      const sBadge = $('relStatusBadge');
+      if (alive) {
+        sBadge.textContent = '보드 안 (반영)';
+        sBadge.className = 'text-xs font-bold px-2 py-0.5 rounded-full border node-pos-strong';
+      } else {
+        sBadge.textContent = '보드 밖 (제외)';
+        sBadge.className = 'text-xs font-bold px-2 py-0.5 rounded-full border cell-cutoff';
+      }
+
+      const myScoreSigned = state.player === 0 ? selRelCell.f : selRelCell.g;
+      const oppScoreSigned = state.player === 0 ? selRelCell.g : selRelCell.f;
+      $('relWindowScore').textContent = `내 ${sign(myScoreSigned)} · 상대 ${sign(oppScoreSigned)}`;
+      $('relWindowNet').textContent = `${sign(selRelCell.net)} (|${Math.abs(myScoreSigned)}| − |${Math.abs(oppScoreSigned)}|)`;
+      $('relWindowDesc').textContent = alive
+        ? '이 4×4 테두리는 현재 착수 위치에서 실제 8×8 보드 안에 존재하므로 점수 계산에 포함됩니다.'
+        : '현재 착수 위치에서는 이 4×4 영역이 보드 경계 바깥으로 넘어가므로 아예 존재하지 않아 무시됩니다.';
+    }
+
+    function renderBoard9x9View(card, ev, selPt) {
+      const isFree = card.type === 'free';
+      const coveredSet = new Set(selPt.covered);
+      $('boardModeLabel').textContent = isFree ? '8×8 보드 칸 64곳' : '9×9 교차점 81곳 (테두리 걸치기 포함)';
+
+      let cellsHTML = '';
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const ci = cell(r, c);
+          const v = selPt.board[ci];
+          const cov = coveredSet.has(ci);
+          cellsHTML += `<div class="grid-cell rounded flex items-center justify-center text-base sm:text-lg font-bold ${cov ? 'covered' : 'opacity-80'}">${
+            v >= 0 ? DIR[v] : ''
+          }</div>`;
+        }
+      }
+      $('boardGrid').innerHTML = cellsHTML;
+
+      let regHTML = '';
+      if (selPt.myMax > 0) {
+        const mr = selPt.bestMyRegion;
+        regHTML += `<div class="region-my absolute rounded-md" style="left:${(mr.c / N) * 100}%;top:${(mr.r / N) * 100}%;width:50%;height:50%"></div>`;
+      }
+      if (selPt.oppMax > 0) {
+        const or = selPt.bestOppRegion;
+        regHTML += `<div class="region-opp absolute rounded-md" style="left:${(or.c / N) * 100}%;top:${(or.r / N) * 100}%;width:50%;height:50%"></div>`;
+      }
+      $('regionOverlay').innerHTML = regHTML;
+
+      const bestSet = new Set(ev.topComposite.map((p) => `${p.r},${p.c}`));
+      $('nodeOverlay').innerHTML = ev.points.map((pt) => {
+        const val = state.metric === 'netMax' ? pt.netMax : pt.netSum;
+        const isBest = bestSet.has(`${pt.r},${pt.c}`) && (ev.bestPoint.netMax > 0 || ev.bestPoint.netSum > 0);
+        const isSel = pt.r === selPt.r && pt.c === selPt.c;
+        let cls = 'node-zero';
+        if (val > 0) cls = val >= (state.metric === 'netMax' ? 1 : 4) ? 'node-pos-strong' : 'node-pos-mid';
+        else if (val < 0) cls = 'node-neg';
+
+        const leftPct = isFree ? ((pt.c + 0.5) / N) * 100 : ((pt.c + 1) / N) * 100;
+        const topPct = isFree ? ((pt.r + 0.5) / N) * 100 : ((pt.r + 1) / N) * 100;
+        const label = card.type === 'rotate' ? '0' : sign(val);
+        return `<button type="button" data-nr="${pt.r}" data-nc="${pt.c}"
+          title="${fmtPos(pt.r, pt.c, defaults[card.type].size)} · 순점수 ${sign(pt.netMax)} (내 ${pt.myMax}/상대 ${pt.oppMax}) · 25영역 차 ${sign(pt.netSum)}"
+          class="absolute -translate-x-1/2 -translate-y-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full border text-xs font-bold tabular-nums flex items-center justify-center transition ${cls} ${isBest ? 'node-best' : ''} ${isSel ? 'node-selected' : 'z-10 hover:scale-110 hover:z-20'}"
+          style="left:${leftPct}%;top:${topPct}%">${label}</button>`;
+      }).join('');
+    }
+
+    function renderSummaryTable() {
+      const rows = UNIQUE_CARDS.map((card) => {
+        const ev = evaluateCard(state.player, card, state.freeDir);
+        const bp = ev.bestPoint;
+        const maxSum = ev.maxNetSumPt.netSum;
+        return { card, ev, bp, maxSum };
+      }).sort((a, b) => {
+        if (b.bp.netMax !== a.bp.netMax) return b.bp.netMax - a.bp.netMax;
+        if (b.bp.myMax !== a.bp.myMax) return b.bp.myMax - a.bp.myMax;
+        if (b.maxSum !== a.maxSum) return b.maxSum - a.maxSum;
+        return a.card.id - b.card.id;
+      });
+
+      $('summaryBody').innerHTML = rows.map(({ card, ev, bp, maxSum }) => {
+        const active = card.id === state.cardId;
+        const isRot = card.type === 'rotate';
+        const pat = card.type === 'free' ? '1×1' : isRot ? '↻↻↻↻' : card.ops.map((v) => DIR[v]).join('');
+        const netCls = bp.netMax > 0 ? 'text-[var(--success)] font-bold' : bp.netMax < 0 ? 'text-[var(--error)] font-bold' : 'text-[var(--muted-foreground)] font-semibold';
+        const posSummary = isRot ? '어디든 동일 (0점)' : `${ev.topComposite.length}곳 (예: ${fmtPos(bp.r, bp.c, defaults[card.type].size)})`;
+        return `<tr data-row-card="${card.id}" class="cursor-pointer transition hover:bg-[var(--content)] ${active ? 'bg-[var(--content)]' : ''}">
+          <td class="py-2 px-2.5 font-semibold">${card.name}</td>
+          <td class="py-2 px-2.5 font-mono text-sm">${pat}</td>
+          <td class="py-2 px-2.5 text-center tabular-nums ${netCls}">${sign(bp.netMax)}</td>
+          <td class="py-2 px-2.5 text-center tabular-nums">${bp.myMax} / ${bp.oppMax}</td>
+          <td class="py-2 px-2.5 text-center tabular-nums">${sign(maxSum)}</td>
+          <td class="py-2 px-2.5">${posSummary}</td>
+          <td class="py-2 px-2.5 text-[var(--muted-foreground)]">${shortTip(state.player, card, ev)}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderActiveView() {
+      const card = getCard();
+      const ev = evaluateCard(state.player, card, state.freeDir);
+      if (!state.selectedPos) selectBestForCurrentCard();
+      const selPt = ev.points.find((p) => p.r === state.selectedPos.r && p.c === state.selectedPos.c) || ev.bestPoint;
+      renderReadout(card, ev, selPt);
+      if (state.view === 'card5x5') renderCard5x5View(card, ev, selPt);
+      else renderBoard9x9View(card, ev, selPt);
+    }
+
+    function renderAll() {
+      renderControls();
+      renderCardPicker();
+      renderActiveView();
+      renderSummaryTable();
+    }
+
+    $('btnPlayer0').addEventListener('click', () => { state.player = 0; selectBestForCurrentCard(); renderAll(); });
+    $('btnPlayer1').addEventListener('click', () => { state.player = 1; selectBestForCurrentCard(); renderAll(); });
+    $('btnMetricNet').addEventListener('click', () => { state.metric = 'netMax'; renderAll(); });
+    $('btnMetricSum').addEventListener('click', () => { state.metric = 'netSum'; renderAll(); });
+    $('tabCard5x5').addEventListener('click', () => { state.view = 'card5x5'; renderAll(); });
+    $('tabBoard9x9').addEventListener('click', () => { state.view = 'board9x9'; renderAll(); });
+    $('btnJumpBest').addEventListener('click', () => { selectBestForCurrentCard(); renderActiveView(); });
+
+    $('familyTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-fam]');
+      if (!btn) return;
+      state.family = btn.dataset.fam;
+      const firstInFam = UNIQUE_CARDS.find((c) => c.type === state.family);
+      if (firstInFam) state.cardId = firstInFam.id;
+      selectBestForCurrentCard();
+      renderAll();
+    });
+    $('cardGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-card-id]');
+      if (!btn) return;
+      state.cardId = Number(btn.dataset.cardId);
+      selectBestForCurrentCard();
+      renderAll();
+    });
+    $('freeDirBtns').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-fdir]');
+      if (!btn) return;
+      state.freeDir = Number(btn.dataset.fdir);
+      selectBestForCurrentCard();
+      renderAll();
+    });
+    $('presetBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pr]');
+      if (!btn) return;
+      state.selectedPos = { r: Number(btn.dataset.pr), c: Number(btn.dataset.pc) };
+      pickBestAliveRel(getCard(), state.selectedPos.r, state.selectedPos.c);
+      renderActiveView();
+    });
+    $('relGrid5x5').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-gr]');
+      if (!btn) return;
+      state.selectedRel = { gr: Number(btn.dataset.gr), gc: Number(btn.dataset.gc) };
+      renderActiveView();
+    });
+    $('nodeOverlay').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-nr]');
+      if (!btn) return;
+      state.selectedPos = { r: Number(btn.dataset.nr), c: Number(btn.dataset.nc) };
+      pickBestAliveRel(getCard(), state.selectedPos.r, state.selectedPos.c);
+      renderActiveView();
+    });
+    $('summaryBody').addEventListener('click', (e) => {
+      const tr = e.target.closest('[data-row-card]');
+      if (!tr) return;
+      const cid = Number(tr.dataset.rowCard);
+      const found = UNIQUE_CARDS.find((c) => c.id === cid);
+      if (!found) return;
+      state.family = found.type;
+      state.cardId = cid;
+      selectBestForCurrentCard();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    selectBestForCurrentCard();
+    renderAll();
+  </script>
+</body>
+</html>

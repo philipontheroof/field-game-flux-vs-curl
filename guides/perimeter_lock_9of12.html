@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>테두리 9/12칸 · 6점 2칸 무실점 봉쇄 사례</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --border: #94a3b8;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #d97706;
+      --primary-foreground: #ffffff;
+      --success: #0d9488;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #ea580c;
+      --chart-2: #0d9488;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b151f;
+        --content: #111f2d;
+        --card: #152433;
+        --card-border: #2c4154;
+        --border: #3a5268;
+        --foreground: #f2ede3;
+        --muted-foreground: #9fb2c1;
+        --primary: #f5b971;
+        --primary-foreground: #0b151f;
+        --success: #2dd4bf;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #ffc789;
+        --chart-2: #92e3d7;
+      }
+    }
+    body {
+      background-color: var(--background) !important;
+      color: var(--foreground) !important;
+      max-width: 960px;
+      margin: 0 auto !important;
+      padding: 24px 16px 40px !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    }
+    .bcell {
+      background: color-mix(in srgb, var(--content) 82%, var(--card));
+      border: 1px solid var(--card-border);
+      color: color-mix(in srgb, var(--foreground) 76%, var(--muted-foreground));
+    }
+    .bcell.threat {
+      background: color-mix(in srgb, var(--error) 30%, var(--card));
+      border-color: var(--error);
+      color: var(--foreground);
+    }
+    .bcell.block {
+      background: color-mix(in srgb, var(--success) 30%, var(--card));
+      border-color: var(--success);
+      color: var(--foreground);
+    }
+    .bcell.rem-cell {
+      background: color-mix(in srgb, var(--warning) 24%, var(--card));
+      border: 1.5px dashed var(--warning);
+      color: var(--warning);
+    }
+    .reg-danger {
+      border: 2.5px dashed var(--error);
+      background: color-mix(in srgb, var(--error) 10%, transparent);
+    }
+    .reg-lock {
+      border: 2.5px solid var(--success);
+      background: color-mix(in srgb, var(--success) 9%, transparent);
+    }
+    .pill-danger {
+      background: color-mix(in srgb, var(--error) 22%, var(--card));
+      border-color: var(--error);
+      color: var(--foreground);
+    }
+    .pill-safe {
+      background: color-mix(in srgb, var(--success) 24%, var(--card));
+      border-color: var(--success);
+      color: var(--foreground);
+    }
+    .pill-warn {
+      background: color-mix(in srgb, var(--warning) 18%, var(--card));
+      border-color: var(--warning);
+      color: var(--foreground);
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-1.5 space-y-2.5 min-w-0">
+    <!-- Top Compact Row: 3 Cases + Perimeter Status -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div id="caseTabs" class="flex gap-1.5 overflow-x-auto whitespace-nowrap" role="tablist" aria-label="9칸 6점 2칸 봉쇄 대국 사례"></div>
+      <span id="statusBadge" class="font-bold tabular-nums px-2 py-0.5 rounded-md bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] shrink-0"></span>
+    </div>
+
+    <!-- Side-by-side 2-Column Board Comparison -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex items-center justify-between gap-1 text-xs min-w-0">
+          <span class="font-semibold text-[var(--foreground)] truncate">방치 시 · 상대 8점 완성</span>
+          <span id="leftScore" class="pill-danger px-2 py-0.5 rounded border font-bold tabular-nums shrink-0"></span>
+        </div>
+        <div id="leftBoard" class="relative grid grid-cols-8 gap-0.5 aspect-square w-full max-w-[260px] mx-auto select-none"></div>
+        <p id="leftCaption" class="text-xs text-center text-[var(--muted-foreground)] font-medium"></p>
+      </div>
+
+      <div class="space-y-1.5 min-w-0">
+        <div class="flex items-center justify-between gap-1 text-xs min-w-0">
+          <span class="font-semibold text-[var(--foreground)] truncate">2칸 봉쇄 · 무실점 잠금</span>
+          <span id="rightScore" class="pill-safe px-2 py-0.5 rounded border font-bold tabular-nums shrink-0"></span>
+        </div>
+        <div id="rightBoard" class="relative grid grid-cols-8 gap-0.5 aspect-square w-full max-w-[260px] mx-auto select-none"></div>
+        <p id="rightCaption" class="text-xs text-center text-[var(--muted-foreground)] font-medium"></p>
+      </div>
+    </div>
+
+    <!-- Proof & Legend Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+      <div class="flex flex-wrap items-center gap-3 text-[var(--muted-foreground)]">
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm border border-[var(--success)] bg-[color-mix(in_srgb,var(--success)_30%,var(--card))]"></span>내가 채운 2칸</span>
+        <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 rounded-sm border border-dashed border-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_24%,var(--card))]"></span>남은 빈칸 1개</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 tabular-nums">
+        <span id="contribPill" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] font-semibold"></span>
+        <span id="proofPill" class="pill-warn px-2 py-0.5 rounded border font-bold"></span>
+      </div>
+    </div>
+
+    <p id="caseNote" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+  </div>
+
+  <script>
+    'use strict';
+    const N = 8;
+    const DIR = ['↑', '→', '↓', '←'];
+    const cell = (r, c) => r * N + c;
+
+    function contrib(v, r, c, top = 0, left = 0, n = 4) {
+      if (v < 0) return { f: 0, g: 0 };
+      let f = 0, g = 0, b = top + n - 1, right = left + n - 1;
+      if (r === top) { f += v === 0 ? 1 : v === 2 ? -1 : 0; g += v === 3 ? 1 : v === 1 ? -1 : 0; }
+      if (r === b) { f += v === 2 ? 1 : v === 0 ? -1 : 0; g += v === 1 ? 1 : v === 3 ? -1 : 0; }
+      if (c === left) { f += v === 3 ? 1 : v === 1 ? -1 : 0; g += v === 2 ? 1 : v === 0 ? -1 : 0; }
+      if (c === right) { f += v === 1 ? 1 : v === 3 ? -1 : 0; g += v === 0 ? 1 : v === 2 ? -1 : 0; }
+      return { f, g };
+    }
+
+    function region(board, top, left, n = 4) {
+      let f = 0, g = 0;
+      for (let r = top; r < top + n; r++) {
+        for (let c = left; c < left + n; c++) {
+          if (r === top || r === top + n - 1 || c === left || c === left + n - 1) {
+            const z = contrib(board[cell(r, c)], r, c, top, left, n);
+            f += z.f;
+            g += z.g;
+          }
+        }
+      }
+      return { r: top, c: left, f, g };
+    }
+
+    function analyze(board) {
+      let bestF = null, bestC = null;
+      for (let r = 0; r <= N - 4; r++) {
+        for (let c = 0; c <= N - 4; c++) {
+          const x = region(board, r, c, 4);
+          if (!bestF || Math.abs(x.f) > Math.abs(bestF.f)) bestF = x;
+          if (!bestC || Math.abs(x.g) > Math.abs(bestC.g)) bestC = x;
+        }
+      }
+      return { bestF, bestC };
+    }
+
+    function perimCells(top, left, n = 4) {
+      const out = [];
+      for (let r = top; r < top + n; r++) {
+        for (let c = left; c < left + n; c++) {
+          if (r === top || r === top + n - 1 || c === left || c === left + n - 1) {
+            out.push(cell(r, c));
+          }
+        }
+      }
+      return out;
+    }
+
+    function apply(board, ops, r, c) {
+      const next = board.slice();
+      const changed = [];
+      for (let j = 0; j < 4; j++) {
+        const rr = r + Math.floor(j / 2);
+        const cc = c + (j % 2);
+        if (rr < 0 || rr >= N || cc < 0 || cc >= N) continue;
+        const a = cell(rr, cc);
+        if (next[a] < 0) {
+          next[a] = ops[j];
+          changed.push(a);
+        }
+      }
+      return { board: next, changed };
+    }
+
+    function fmtPos(r, c) {
+      return `${r + 1}행 ${c + 1}열`;
+    }
+
+    function signed(v) {
+      return v > 0 ? `+${v}` : String(v).replace('-', '−');
+    }
+
+    const CASES = [
+      {
+        tab: '① 0기여 봉쇄 (G153·8수)',
+        defender: '오르비스',
+        opp: '보르텍스',
+        oppIdx: 1,
+        win: [3, 1],
+        board: [-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3,3,-1,-1,-1,0,2,-1,1,1,-1,-1,-1,0,2,-1,-1,-1,-1,-1,-1,1,1,-1,-1,3,0,-1,-1,3,3,0,2,0,3,-1,-1,-1,-1,2,2,-1,-1,-1],
+        threat: { name: '균일장 3', ops: [2, 2, 2, 2], r: 4, c: 3 },
+        block: { name: '균일장 4', ops: [3, 3, 3, 3], r: 4, c: 3 },
+        note: '대국 #153(8수째): 보르텍스가 6점(9/12)인 4행 2열 틀의 오른쪽 변 두 칸(5행 5열, 6행 5열)을 ← 화살표로 채우면 보르텍스 기여가 0+0=0이라 6점 그대로 11/12가 됩니다. 동시에 오르비스 전체 최고점은 2→3점으로 오릅니다.'
+      },
+      {
+        tab: '② ±1 상쇄 봉쇄 (G7·10수)',
+        defender: '오르비스',
+        opp: '보르텍스',
+        oppIdx: 1,
+        win: [0, 2],
+        board: [-1,-1,-1,-1,2,3,-1,-1,-1,-1,2,0,1,0,-1,-1,-1,-1,2,3,-1,0,3,-1,-1,-1,1,3,-1,1,2,-1,0,0,0,1,-1,2,1,-1,2,2,-1,-1,-1,3,0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],
+        threat: { name: '대각 합류 3', ops: [2, 3, 3, 2], r: 0, c: 2 },
+        block: { name: '대각 합류 4', ops: [0, 3, 3, 0], r: 0, c: 2 },
+        note: '대국 #7(10수째): 보르텍스 6점(9/12)인 1행 3열 틀에서 1행 3열·4열을 대각 합류 4(↑, ←)로 채우면 보르텍스 기여가 각각 −1, +1로 정확히 상쇄(합 0)됩니다. 오르비스가 6점 틀을 잠그는 전형적인 ±1 상쇄 수비입니다.'
+      },
+      {
+        tab: '③ 오버행 상쇄 (G41·13수)',
+        defender: '보르텍스',
+        opp: '오르비스',
+        oppIdx: 0,
+        win: [0, 0],
+        board: [0,3,-1,-1,-1,-1,-1,-1,3,0,-1,2,2,-1,-1,-1,-1,-1,3,2,2,-1,-1,0,2,2,2,1,3,-1,3,3,2,2,-1,1,2,-1,2,1,-1,-1,-1,3,2,-1,1,0,-1,-1,-1,-1,-1,-1,0,1,-1,-1,-1,-1,-1,-1,-1,-1],
+        threat: { name: '안장점 4', ops: [3, 2, 0, 1], r: -1, c: 2 },
+        block: { name: '대각 합류 5', ops: [1, 2, 2, 1], r: -1, c: 2 },
+        note: '대국 #41(13수째): 이번엔 보르텍스가 수비 측입니다. 오르비스 6점(9/12)인 1행 1열 틀의 윗변 빈칸 2개를 2×1 오버행(↓, →)으로 막으면 오르비스 기여가 −1과 +1로 상쇄돼 6점이 유지되고, 보르텍스 기존 7점 리드가 지켜집니다.'
+      }
+    ];
+
+    let activeIdx = 0;
+    const $ = (id) => document.getElementById(id);
+
+    function drawBoard(hostId, board, highlightSet, remainingSet, hlClass, winRect, isThreat) {
+      let html = '';
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const ci = cell(r, c);
+          const v = board[ci];
+          let cls = '';
+          let inner = v >= 0 ? DIR[v] : '';
+          if (highlightSet.has(ci)) cls = hlClass;
+          else if (remainingSet.has(ci)) {
+            cls = 'rem-cell';
+            inner = '?';
+          }
+          html += `<div class="bcell ${cls} rounded-[2px] flex items-center justify-center text-xs font-bold leading-none">${inner}</div>`;
+        }
+      }
+      html += `<div class="${isThreat ? 'reg-danger' : 'reg-lock'} absolute rounded pointer-events-none" style="left:${(winRect[1] / N) * 100}%;top:${(winRect[0] / N) * 100}%;width:50%;height:50%"></div>`;
+      $(hostId).innerHTML = html;
+    }
+
+    function render() {
+      const actCls = 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]';
+      const idlCls = 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]';
+      $('caseTabs').innerHTML = CASES.map((cs, idx) =>
+        `<button type="button" data-idx="${idx}" class="px-2.5 py-1 rounded-md border font-semibold transition ${idx === activeIdx ? actCls : idlCls}">${cs.tab}</button>`
+      ).join('');
+
+      const item = CASES[activeIdx];
+      const [wr, wc] = item.win;
+      const pCells = perimCells(wr, wc, 4);
+      const pSet = new Set(pCells);
+      const filledBefore = pCells.filter((i) => item.board[i] >= 0).length;
+      const reg0 = region(item.board, wr, wc, 4);
+      const opp0 = item.oppIdx === 0 ? Math.abs(reg0.f) : Math.abs(reg0.g);
+      const a0 = analyze(item.board);
+      const def0 = item.oppIdx === 0 ? Math.abs(a0.bestC.g) : Math.abs(a0.bestF.f);
+
+      $('statusBadge').textContent = `${fmtPos(wr, wc)} 틀 · ${filledBefore}/12칸 · ${item.opp} ${opp0}점`;
+
+      const sThreat = apply(item.board, item.threat.ops, item.threat.r, item.threat.c);
+      const regThreat = region(sThreat.board, wr, wc, 4);
+      const oppThreat = item.oppIdx === 0 ? Math.abs(regThreat.f) : Math.abs(regThreat.g);
+
+      const sBlock = apply(item.board, item.block.ops, item.block.r, item.block.c);
+      const regBlock = region(sBlock.board, wr, wc, 4);
+      const oppBlock = item.oppIdx === 0 ? Math.abs(regBlock.f) : Math.abs(regBlock.g);
+      const filledAfter = pCells.filter((i) => sBlock.board[i] >= 0).length;
+      const aBlock = analyze(sBlock.board);
+      const defAfter = item.oppIdx === 0 ? Math.abs(aBlock.bestC.g) : Math.abs(aBlock.bestF.f);
+
+      const hitPerim = sBlock.changed.filter((i) => pSet.has(i));
+      const remaining = pCells.filter((i) => sBlock.board[i] < 0);
+      const contribs = hitPerim.map((idx) => {
+        const z = contrib(sBlock.board[idx], Math.floor(idx / N), idx % N, wr, wc, 4);
+        return item.oppIdx === 0 ? z.f : z.g;
+      });
+
+      let maxPossible = oppBlock;
+      for (const remIdx of remaining) {
+        for (let dir = 0; dir < 4; dir++) {
+          const testBoard = sBlock.board.slice();
+          testBoard[remIdx] = dir;
+          const tReg = region(testBoard, wr, wc, 4);
+          const tOpp = item.oppIdx === 0 ? Math.abs(tReg.f) : Math.abs(tReg.g);
+          if (tOpp > maxPossible) maxPossible = tOpp;
+        }
+      }
+
+      $('leftScore').textContent = `${item.opp} ${opp0}→${oppThreat}점`;
+      $('rightScore').textContent = `${item.opp} ${opp0}→${oppBlock} · ${item.defender} ${def0}→${defAfter}`;
+
+      const tPerimSet = new Set(sThreat.changed.filter((i) => pSet.has(i)));
+      const bPerimSet = new Set(hitPerim);
+      const remSet = new Set(remaining);
+
+      drawBoard('leftBoard', sThreat.board, tPerimSet, new Set(), 'threat', item.win, true);
+      drawBoard('rightBoard', sBlock.board, bPerimSet, remSet, 'block', item.win, false);
+
+      $('leftCaption').textContent = `${item.opp} · ${item.threat.name} (${item.threat.r < 0 ? '오버행 ' : ''}${fmtPos(Math.max(0, item.threat.r), item.threat.c)})`;
+      $('rightCaption').textContent = `${item.defender} · ${item.block.name} (${item.block.r < 0 ? '오버행 ' : ''}${fmtPos(Math.max(0, item.block.r), item.block.c)})`;
+
+      const contribSum = contribs[0] + contribs[1];
+      $('contribPill').textContent = `${item.opp} 기여: ${signed(contribs[0])}, ${signed(contribs[1])} (합 ${signed(contribSum)})`;
+      $('proofPill').textContent = `${filledAfter}/12칸 완료 · 남은 1칸 최대 ${maxPossible}점 (8점 불가)`;
+      $('caseNote').textContent = item.note;
+    }
+
+    $('caseTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-idx]');
+      if (!btn) return;
+      activeIdx = Number(btn.dataset.idx);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

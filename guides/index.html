@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arcane Dominion · 전략 가이드 & 시뮬레이션 리포트</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --card-border: #cbd5e1;
+      --border: #94a3b8;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #d97706;
+      --accent-flux: #ea580c;
+      --accent-curl: #0d9488;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b151f;
+        --content: #111f2d;
+        --card: #152433;
+        --card-border: #2c4154;
+        --border: #3a5268;
+        --foreground: #f2ede3;
+        --muted-foreground: #9fb2c1;
+        --primary: #f5b971;
+        --accent-flux: #ffc789;
+        --accent-curl: #92e3d7;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto;
+      max-width: 920px;
+      padding: 32px 18px 56px;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.03em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .nav-links a {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-links a:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    h2 {
+      margin: 28px 0 12px;
+      font-size: 18px;
+      color: var(--primary);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+    .card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .card strong {
+      font-size: 16px;
+    }
+    .card span {
+      font-size: 13px;
+      color: var(--muted-foreground);
+    }
+    .tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      color: var(--accent-flux);
+      margin-bottom: 2px;
+    }
+    .tag.curl { color: var(--accent-curl); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>전략 가이드 &amp; 분석 리포트</h1>
+    <nav class="nav-links" aria-label="사이트 이동">
+      <a href="../index.html">게임 플레이</a>
+      <a href="../slides/index.html">발표 슬라이드</a>
+    </nav>
+  </header>
+
+  <section>
+    <h2>인터랙티브 전략 시각화</h2>
+    <div class="grid">
+      <a class="card" href="./first_move_guide.html">
+        <span class="tag">초반 포석</span>
+        <strong>첫수 가이드 · 5×5 &amp; 9×9 히트맵</strong>
+        <span>카드별 4×4 테두리 유불리 지도와 벽 붙이기·2×1 오버행의 점수 차 변화를 확인합니다.</span>
+      </a>
+      <a class="card" href="./synergy_openings.html">
+        <span class="tag">2수 시너지</span>
+        <strong>1수 양보 후 2수 시너지</strong>
+        <span>첫수만 보면 불리해 보이지만 2번째 수로 뒤집히는 오프닝 콤보를 비교합니다.</span>
+      </a>
+      <a class="card" href="./combo_cancel_hold.html">
+        <span class="tag">상쇄 콤보</span>
+        <strong>상쇄·고정 2수 조합</strong>
+        <span>일반 카드 2장만으로 상대 최고점은 묶고 내 점수만 올리는 배치를 확인합니다.</span>
+      </a>
+      <a class="card" href="./two_card_reversal.html">
+        <span class="tag">전수조사</span>
+        <strong>일반 카드 2장 배치 역전</strong>
+        <span>그리디한 첫수를 이기는 안장점 2수 시너지와 음수 출발 역전 사례를 봅니다.</span>
+      </a>
+      <a class="card" href="./preemptive_block.html">
+        <span class="tag curl">방어 전략</span>
+        <strong>선점 봉쇄 · +1 양보 vs −1 감점</strong>
+        <span>상대 손패가 공개된 상황에서 빈칸을 먼저 차지해 8점을 막는 실전 예시입니다.</span>
+      </a>
+      <a class="card" href="./perimeter_lock_9of12.html">
+        <span class="tag curl">방어 봉쇄</span>
+        <strong>테두리 9/12칸 · 6점 무실점 봉쇄</strong>
+        <span>2칸을 기여 0(±1 상쇄 또는 0+0)으로 메워 남은 1칸을 최대 7점에 묶는 대국 사례입니다.</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>시뮬레이션 &amp; 덱 밸런스 리포트 (Markdown)</h2>
+    <div class="grid">
+      <a class="card" href="./analysis_report.md">
+        <strong>초기 규칙 밸런스 분석 리포트</strong>
+        <span>시뮬레이션 기반 승률·선후공 유불리·특수 카드 영향 분석.</span>
+      </a>
+      <a class="card" href="./current_game_stats.md">
+        <strong>현재 규칙 대국 통계</strong>
+        <span>오버행·회전 제한 반영 후 대규모 AI 대국 승률 및 카드별 기여 통계.</span>
+      </a>
+      <a class="card" href="./deck_ratio_analysis.md">
+        <strong>덱 구성 비율 스윕 분석</strong>
+        <span>일반 카드 장수 비율 변화에 따른 승률·무승부율·턴 수 비교.</span>
+      </a>
+    </div>
+  </section>
+</body>
+</html>
